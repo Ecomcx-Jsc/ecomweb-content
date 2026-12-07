@@ -16,6 +16,10 @@ export interface EmbedInfo {
   height?: number;
   /** Bề ngang tối đa (vd video dọc TikTok). */
   maxWidth?: number;
+  /** Đường dẫn ngoài danh sách nhà cung cấp: chỉ hiện khung khi quản trị viên đã cho phép nguồn này (CSP frame-src). */
+  custom?: boolean;
+  /** Nguồn của khung (https://tên-miền) — dùng để xin phép / kiểm tra CSP. */
+  origin?: string;
 }
 
 // URL có sẵn ở mọi môi trường chạy (trình duyệt, Node ≥ 10) — khai báo kiểu tối thiểu, gói không phụ thuộc lib "dom"
@@ -75,6 +79,21 @@ export function embedInfo(raw: unknown): EmbedInfo | null {
     return info;
   }
   return null;
+}
+
+/**
+ * Đường dẫn bất kỳ (https, có tên miền thật) làm khung nhúng tuỳ chọn. Trình duyệt chỉ hiện khung khi nguồn có trong CSP `frame-src`
+ * (quản trị viên cho phép ở cửa sổ xác nhận lúc nhúng) — không có thì khung bị chặn, dữ liệu bài viết không tự mở được trang lạ.
+ */
+export function embedCustom(raw: unknown): EmbedInfo | null {
+  if (typeof raw !== "string" || raw.length > 2048) return null;
+  let url: Url & { username?: string; password?: string; hostname?: string };
+  try { url = new UrlCtor(raw.trim()) as typeof url; } catch { return null; }
+  if (url.protocol !== "https:" || url.username || url.password) return null;
+  const host = String(url.hostname ?? "");
+  // Cần tên miền có dấu chấm; bỏ localhost, địa chỉ IP, tên nội bộ
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(host) || /^\d+(\.\d+){3}$/.test(host) || /\.(local|internal|localhost)$/i.test(host)) return null;
+  return { provider: "custom", title: host, src: url.href, height: 450, custom: true, origin: url.origin };
 }
 
 /** Nhà cung cấp được hỗ trợ (để hiện gợi ý trong trình soạn / tài liệu). */

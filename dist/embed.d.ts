@@ -16,8 +16,17 @@ export interface EmbedInfo {
     height?: number;
     /** Bề ngang tối đa (vd video dọc TikTok). */
     maxWidth?: number;
+    /** Đường dẫn ngoài danh sách nhà cung cấp: chỉ hiện khung khi quản trị viên đã cho phép nguồn này (CSP frame-src). */
+    custom?: boolean;
+    /** Nguồn của khung (https://tên-miền) — dùng để xin phép / kiểm tra CSP. */
+    origin?: string;
 }
 /** Thông tin nhúng của một đường dẫn, hoặc null nếu không thuộc nhà cung cấp nào được hỗ trợ. */
 export declare function embedInfo(raw: unknown): EmbedInfo | null;
+/**
+ * Đường dẫn bất kỳ (https, có tên miền thật) làm khung nhúng tuỳ chọn. Trình duyệt chỉ hiện khung khi nguồn có trong CSP `frame-src`
+ * (quản trị viên cho phép ở cửa sổ xác nhận lúc nhúng) — không có thì khung bị chặn, dữ liệu bài viết không tự mở được trang lạ.
+ */
+export declare function embedCustom(raw: unknown): EmbedInfo | null;
 /** Nhà cung cấp được hỗ trợ (để hiện gợi ý trong trình soạn / tài liệu). */
 export declare const EMBED_PROVIDERS: readonly string[];

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { embedInfo } from "../src/index.js";
+import { embedCustom, embedInfo } from "../src/index.js";
 
 test("nhúng: nhận ra nhà cung cấp, dựng địa chỉ khung từ mã trong đường dẫn", () => {
   const cases: Array<[string, string, string]> = [
@@ -30,4 +30,13 @@ test("nhúng: đường dẫn lạ / nguy hiểm → null (website hiện liên 
   }
   // Ký tự đặc biệt bị mã hoá trong địa chỉ khung (không thoát ra khỏi thuộc tính src)
   assert.equal(embedInfo('https://www.google.com/maps/embed?pb=x"><script>')?.src, "https://www.google.com/maps/embed?pb=x%22%3E%3Cscript%3E");
+});
+
+test("embedCustom: https + tên miền thật → khung tuỳ chọn; còn lại null", () => {
+  const i = embedCustom("https://example.com/widget?a=1");
+  assert.equal(i?.custom, true);
+  assert.equal(i?.origin, "https://example.com");
+  assert.equal(i?.src, "https://example.com/widget?a=1");
+  for (const bad of ["http://example.com", "https://localhost/x", "https://127.0.0.1/x", "https://user:pw@example.com/", "javascript:alert(1)", "https://intranet/x", "https://a.local/x", "", 5])
+    assert.equal(embedCustom(bad as any), null, String(bad));
 });

@@ -1,5 +1,5 @@
 import { colorCss, spacingValue } from "./style.js";
-import { embedInfo } from "./embed.js";
+import { embedCustom, embedInfo } from "./embed.js";
 import { safeUrl } from "./url.js";
 import { CONTAINER_TAGS, WIDE_BLOCKS } from "./schema.js";
 import { iconEl, resolveIcon } from "./widgets.js";
@@ -113,7 +113,7 @@ export function blockShell(type, attrs = {}, parent) {
         }
         case "customHtml": return { tag: "div", className: "ecx-html" };
         case "embed": {
-            const info = embedInfo(attrs.url);
+            const info = embedInfo(attrs.url) ?? embedCustom(attrs.url);
             if (!info)
                 return null;
             return {

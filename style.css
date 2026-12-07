@@ -1,10 +1,12 @@
 /*
  * Giao diện nền cho nội dung (@ecomcx/ecomweb-content) — dùng chung cho website và trình soạn.
  * Nằm trong @layer ecx-content + mọi selector trong :where() → CSS của theme (có layer hay không) luôn thắng.
- * Nạp file này trước CSS của theme để layer ecx-content đứng thấp nhất.
+ * Nạp file này trước CSS của theme. Thứ tự layer khai báo ngay dưới: reset của Tailwind (properties/theme/base) đứng DƯỚI ecx-content — nếu không, preflight xoá viền/padding của form, tiêu đề… —
+ * còn components/utilities và CSS không layer của theme vẫn thắng.
  * Mọi khối chỉ dùng token (biến --ecx-*) — bảng token và cách theme điền giá trị: docs/tokens.md.
  * Theme đặt lại token ở :root (theme.json › styles sinh --ecx-color-*, --ecx-font-*, --ecx-spacing-*, --ecx-shadow-*; còn lại trong CSS của theme).
  */
+@layer properties, theme, base, ecx-content;
 @layer ecx-content {
   /* Token v1 — giá trị mặc định đẹp khi không có theme. Màu không cố định thì theo màu chữ (currentColor) để đúng cả trên nền tối. */
   :where(:root) {

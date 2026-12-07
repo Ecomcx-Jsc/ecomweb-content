@@ -45,7 +45,8 @@ test("1.24 ảnh bìa: ảnh phủ kín bằng kiểu inline (thắng img { heig
 
 test("customHtml / embed", () => {
   assert.equal(blockShell("customHtml", {})!.className, "ecx-html");
-  assert.equal(blockShell("embed", { url: "https://example.com/x" }), null);
+  assert.match(blockShell("embed", { url: "https://example.com/x" })!.className!, /ecx-embed-custom/);
+  assert.equal(blockShell("embed", { url: "http://example.com/x" }), null);
   assert.match(blockShell("embed", { url: "https://vimeo.com/76979871" })!.className!, /ecx-embed-vimeo cms-embed-vimeo/);
 });
 

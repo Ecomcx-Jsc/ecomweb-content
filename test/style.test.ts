@@ -24,7 +24,7 @@ test("style.css: mọi selector có độ ưu tiên 0 (theme luôn ghi đè đư
 });
 
 test("style.css: nằm trọn trong @layer ecx-content", () => {
-  assert.match(css.trim(), /^@layer ecx-content \{[\s\S]*\}$/);
+  assert.match(css.trim(), /^@layer properties, theme, base, ecx-content;\s*@layer ecx-content \{[\s\S]*\}$/); // dòng đầu chỉ khai báo thứ tự layer
 });
 
 test("style.css: bảng có viền và ô trống không co về 0", () => {

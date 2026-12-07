@@ -11,7 +11,7 @@ export { LEGACY_TYPES, upgradeLegacyContent } from "./legacy.js";
 export { contentText, nodeText, visitNodes, wordCount } from "./text.js";
 export { isSafeUrl, safeUrl } from "./url.js";
 export { BLOCK_VERSION_ATTR, blockDefaults, blockNodeSpec, defineBlock, migrateBlockAttrs, type AttrControl, type BlockAttrSpec, type BlockContent, type BlockDefinition, type BlockDefinitionInput, type BlockPlaceholder } from "./block.js";
-export { EMBED_PROVIDERS, embedInfo, type EmbedInfo } from "./embed.js";
+export { EMBED_PROVIDERS, embedCustom, embedInfo, type EmbedInfo } from "./embed.js";
 export { PLACE_TYPES, TRANSFORM_ORIGINS, blockBgVideo, BREAKPOINTS, DEVICES, DIVIDER_PATHS, DIVIDER_SHAPES, MOTION_EASE, MOTION_HOVER, MOTION_IN, MOTION_LOOP, MOTION_PARALLAX, collectStyles, colorCss, motionClasses, motionCss, normalizeGradient, normalizeStyle, ruleCss, spacingValue, styleClass, styleCss, type BlockBackground, type BlockDivider, type BlockLayout, type BlockMotion, type BlockStyle, type Box, type Corners, type Device, type Responsive } from "./style.js";
 export { controlValue, controlsCss, defineBlockControls, normalizeParts, optionValue, partsFor, type BlockControls, type ControlSpec, type PartProp, type PartSpec, type PartValue } from "./controls.js";
 export { CORE_CONTROLS, coreControlsFor } from "./core-controls.js";

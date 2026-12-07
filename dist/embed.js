@@ -60,5 +60,27 @@ export function embedInfo(raw) {
     }
     return null;
 }
+/**
+ * Đường dẫn bất kỳ (https, có tên miền thật) làm khung nhúng tuỳ chọn. Trình duyệt chỉ hiện khung khi nguồn có trong CSP `frame-src`
+ * (quản trị viên cho phép ở cửa sổ xác nhận lúc nhúng) — không có thì khung bị chặn, dữ liệu bài viết không tự mở được trang lạ.
+ */
+export function embedCustom(raw) {
+    if (typeof raw !== "string" || raw.length > 2048)
+        return null;
+    let url;
+    try {
+        url = new UrlCtor(raw.trim());
+    }
+    catch {
+        return null;
+    }
+    if (url.protocol !== "https:" || url.username || url.password)
+        return null;
+    const host = String(url.hostname ?? "");
+    // Cần tên miền có dấu chấm; bỏ localhost, địa chỉ IP, tên nội bộ
+    if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(host) || /^\d+(\.\d+){3}$/.test(host) || /\.(local|internal|localhost)$/i.test(host))
+        return null;
+    return { provider: "custom", title: host, src: url.href, height: 450, custom: true, origin: url.origin };
+}
 /** Nhà cung cấp được hỗ trợ (để hiện gợi ý trong trình soạn / tài liệu). */
 export const EMBED_PROVIDERS = RULES.map((r) => r.title);
