@@ -139,6 +139,11 @@ function hover(v) {
         out.lift = true;
     return Object.keys(out).length ? out : undefined;
 }
+/** Số nguyên trong khoảng [min, max] (nhận cả chuỗi số) hoặc undefined. */
+function intIn(v, min, max) {
+    const n = typeof v === "number" ? v : typeof v === "string" && /^\d{1,5}$/.test(v) ? Number(v) : NaN;
+    return Number.isInteger(n) && n >= min && n <= max ? n : undefined;
+}
 function motion(v) {
     if (!isObj(v))
         return undefined;
@@ -148,13 +153,32 @@ function motion(v) {
         const d = oneOf(Object.keys(MOTION_DURATIONS))(v.duration);
         if (d && d !== "normal")
             out.duration = d;
+        const dm = intIn(v.durationMs, 100, 5000);
+        if (dm !== undefined) {
+            // Trùng một mức có sẵn thì lưu mức đó (giữ dữ liệu gọn, ô Tốc độ sáng đúng nút)
+            const preset = Object.keys(MOTION_DURATIONS).find((k) => MOTION_DURATIONS[k] === dm);
+            if (preset) {
+                if (preset === "normal")
+                    delete out.duration;
+                else
+                    out.duration = preset;
+            }
+            else {
+                out.durationMs = dm;
+                delete out.duration;
+            }
+        }
         const n = typeof v.delay === "number" ? v.delay : typeof v.delay === "string" && /^\d{1,4}$/.test(v.delay) ? Number(v.delay) : NaN;
         if (Number.isInteger(n) && n > 0 && n <= 3000)
             out.delay = n;
         if (v.repeat === true)
             out.repeat = true;
-        if (v.stagger === true)
+        if (v.stagger === true) {
             out.stagger = true;
+            const st = intIn(v.staggerStep, 10, 1000);
+            if (st !== undefined && st !== 80)
+                out.staggerStep = st;
+        }
     }
     const h = oneOf(MOTION_HOVER)(v.hover);
     if (h)
@@ -716,13 +740,13 @@ export function motionCss(style, cls) {
     if (m.parallax)
         css += `@supports (animation-timeline:view()){${sel}{--ecx-px:${PARALLAX_PX[m.parallax]};animation:ecx-parallax linear both;animation-timeline:view()}}`;
     if (m.in) {
-        const dur = MOTION_DURATIONS[m.duration ?? "normal"];
+        const dur = m.durationMs ?? MOTION_DURATIONS[m.duration ?? "normal"];
         const delay = m.delay ?? 0;
         const name = `ecx-in-${m.in}`;
         const ease = m.ease ? EASES[m.ease] : EASE;
         if (m.stagger) {
             css += `html.ecx-js ${sel}.ecx-in:not(.is-in)>*{opacity:0}`;
-            css += `${sel}.is-in>*{animation:${name} ${dur}ms ${ease} calc(${delay}ms + var(--ecx-i, 0) * var(--ecx-stagger-step, 80ms)) backwards}`;
+            css += `${sel}.is-in>*{animation:${name} ${dur}ms ${ease} calc(${delay}ms + var(--ecx-i, 0) * var(--ecx-stagger-step, ${m.staggerStep ?? 80}ms)) backwards}`;
             if (loop)
                 css += `${sel}{animation:${loop}}`;
         }

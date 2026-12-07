@@ -112,7 +112,8 @@
   :where(.ecx-content) :where(h1, h2, h3, h4, h5, h6) { font-weight: var(--ecx-font-weight-heading); line-height: var(--ecx-line-height-heading); letter-spacing: var(--ecx-letter-spacing-heading); text-wrap: balance; }
   :where(.ecx-content) :where(ul, ol) { padding-left: 1.5em; }
   :where(.ecx-content) :where(ul) { list-style: disc; }
-  :where(.ecx-content) :where(ol) { list-style: decimal; }
+  /* Số thứ tự treo ngoài lề trái: 10. / 11. / 01. rộng hơn 1.5em nên tràn ra ngoài khối (khung chọn trong trình soạn cắt qua số) → chừa chỗ cho 3 chữ số */
+  :where(.ecx-content) :where(ol) { list-style: decimal; padding-left: 2.25em; }
   :where(.ecx-content) :where(li > p) { margin: 0; }
 
   /* 1.32 Viền chữ (Kiểu dáng › Hiệu ứng chữ) + liên kết cả tiêu đề (giữ màu / không gạch chân của tiêu đề) */

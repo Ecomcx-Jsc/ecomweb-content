@@ -118,11 +118,15 @@ const hasOverlay = (bg?: BlockBackground) => !!(bg && (bg.overlay || bg.overlayG
 export interface BlockMotion {
   in?: string;
   duration?: "fast" | "normal" | "slow";
+  /** Thời gian chạy tuỳ chỉnh (ms), 100–5000; có thì thay cho `duration`. */
+  durationMs?: number;
   /** Độ trễ (ms), 0–3000. */
   delay?: number;
   /** Chạy lại mỗi lần cuộn tới (mặc định: một lần). */
   repeat?: true;
   stagger?: true;
+  /** Khoảng cách giữa hai khối con liên tiếp khi `stagger` (ms), 10–1000; mặc định 80. */
+  staggerStep?: number;
   hover?: (typeof MOTION_HOVER)[number];
   ease?: (typeof MOTION_EASE)[number];
   /** Chuyển động lặp liên tục (nổi, đập, xoay, lắc). */
@@ -243,6 +247,12 @@ function hover(v: unknown): BlockStyle["hover"] | undefined {
   return Object.keys(out).length ? out : undefined;
 }
 
+/** Số nguyên trong khoảng [min, max] (nhận cả chuỗi số) hoặc undefined. */
+function intIn(v: unknown, min: number, max: number): number | undefined {
+  const n = typeof v === "number" ? v : typeof v === "string" && /^\d{1,5}$/.test(v) ? Number(v) : NaN;
+  return Number.isInteger(n) && n >= min && n <= max ? n : undefined;
+}
+
 function motion(v: unknown): BlockMotion | undefined {
   if (!isObj(v)) return undefined;
   const out: BlockMotion = {};
@@ -250,10 +260,20 @@ function motion(v: unknown): BlockMotion | undefined {
     out.in = v.in;
     const d = oneOf(Object.keys(MOTION_DURATIONS))(v.duration) as BlockMotion["duration"];
     if (d && d !== "normal") out.duration = d;
+    const dm = intIn(v.durationMs, 100, 5000);
+    if (dm !== undefined) {
+      // Trùng một mức có sẵn thì lưu mức đó (giữ dữ liệu gọn, ô Tốc độ sáng đúng nút)
+      const preset = (Object.keys(MOTION_DURATIONS) as Array<keyof typeof MOTION_DURATIONS>).find((k) => MOTION_DURATIONS[k] === dm);
+      if (preset) { if (preset === "normal") delete out.duration; else out.duration = preset; } else { out.durationMs = dm; delete out.duration; }
+    }
     const n = typeof v.delay === "number" ? v.delay : typeof v.delay === "string" && /^\d{1,4}$/.test(v.delay) ? Number(v.delay) : NaN;
     if (Number.isInteger(n) && n > 0 && n <= 3000) out.delay = n;
     if (v.repeat === true) out.repeat = true;
-    if (v.stagger === true) out.stagger = true;
+    if (v.stagger === true) {
+      out.stagger = true;
+      const st = intIn(v.staggerStep, 10, 1000);
+      if (st !== undefined && st !== 80) out.staggerStep = st;
+    }
   }
   const h = oneOf(MOTION_HOVER)(v.hover) as BlockMotion["hover"];
   if (h) out.hover = h;
@@ -651,13 +671,13 @@ export function motionCss(style: BlockStyle, cls: string): string {
   if (!m.in && loop) css += `${sel}{animation:${loop}}`;
   if (m.parallax) css += `@supports (animation-timeline:view()){${sel}{--ecx-px:${PARALLAX_PX[m.parallax]};animation:ecx-parallax linear both;animation-timeline:view()}}`;
   if (m.in) {
-    const dur = MOTION_DURATIONS[m.duration ?? "normal"];
+    const dur = m.durationMs ?? MOTION_DURATIONS[m.duration ?? "normal"];
     const delay = m.delay ?? 0;
     const name = `ecx-in-${m.in}`;
     const ease = m.ease ? EASES[m.ease] : EASE;
     if (m.stagger) {
       css += `html.ecx-js ${sel}.ecx-in:not(.is-in)>*{opacity:0}`;
-      css += `${sel}.is-in>*{animation:${name} ${dur}ms ${ease} calc(${delay}ms + var(--ecx-i, 0) * var(--ecx-stagger-step, 80ms)) backwards}`;
+      css += `${sel}.is-in>*{animation:${name} ${dur}ms ${ease} calc(${delay}ms + var(--ecx-i, 0) * var(--ecx-stagger-step, ${m.staggerStep ?? 80}ms)) backwards}`;
       if (loop) css += `${sel}{animation:${loop}}`;
     } else {
       css += `html.ecx-js ${sel}.ecx-in:not(.is-in){opacity:0}`;

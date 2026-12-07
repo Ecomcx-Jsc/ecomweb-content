@@ -166,11 +166,15 @@ export declare const OVERLAY_BLENDS: readonly ["multiply", "screen", "overlay", 
 export interface BlockMotion {
     in?: string;
     duration?: "fast" | "normal" | "slow";
+    /** Thời gian chạy tuỳ chỉnh (ms), 100–5000; có thì thay cho `duration`. */
+    durationMs?: number;
     /** Độ trễ (ms), 0–3000. */
     delay?: number;
     /** Chạy lại mỗi lần cuộn tới (mặc định: một lần). */
     repeat?: true;
     stagger?: true;
+    /** Khoảng cách giữa hai khối con liên tiếp khi `stagger` (ms), 10–1000; mặc định 80. */
+    staggerStep?: number;
     hover?: (typeof MOTION_HOVER)[number];
     ease?: (typeof MOTION_EASE)[number];
     /** Chuyển động lặp liên tục (nổi, đập, xoay, lắc). */

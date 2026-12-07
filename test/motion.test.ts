@@ -49,3 +49,21 @@ test("class cho script observer; Global Styles (ruleCss) không sinh trạng th�
   // ruleCss dùng cho Global Styles theo loại khối: không có class ecx-in để bật lại → không được ẩn khối
   assert.doesNotMatch(ruleCss(".ecx-image", normalizeStyle({ motion: { in: "fade" } })!), /opacity/);
 });
+
+test("thời gian chạy và khoảng cách giữa các khối con tuỳ chỉnh: kẹp trong khoảng, trùng mức có sẵn thì lưu mức đó, CSS dùng đúng số", () => {
+  // số tuỳ chỉnh được giữ (và thay mức có sẵn); chuỗi số cũng nhận
+  assert.deepEqual(normalizeStyle({ motion: { in: "fade", duration: "slow", durationMs: "750" } }), { motion: { in: "fade", durationMs: 750 } });
+  // trùng mức có sẵn → lưu mức (300 = fast, 600 = normal là mặc định nên bỏ)
+  assert.deepEqual(normalizeStyle({ motion: { in: "fade", durationMs: 300 } }), { motion: { in: "fade", duration: "fast" } });
+  assert.deepEqual(normalizeStyle({ motion: { in: "fade", duration: "slow", durationMs: 600 } }), { motion: { in: "fade" } });
+  // ngoài khoảng / không phải số nguyên → bỏ, giữ mức có sẵn
+  for (const bad of [50, 5001, 12.5, "abc", -3]) assert.deepEqual(normalizeStyle({ motion: { in: "fade", duration: "fast", durationMs: bad } }), { motion: { in: "fade", duration: "fast" } });
+  // khoảng cách: chỉ khi stagger, 10–1000, 80 là mặc định nên bỏ
+  assert.deepEqual(normalizeStyle({ motion: { in: "slide-up", stagger: true, staggerStep: 200 } }), { motion: { in: "slide-up", stagger: true, staggerStep: 200 } });
+  assert.deepEqual(normalizeStyle({ motion: { in: "slide-up", stagger: true, staggerStep: 80 } }), { motion: { in: "slide-up", stagger: true } });
+  assert.deepEqual(normalizeStyle({ motion: { in: "slide-up", stagger: true, staggerStep: 5 } }), { motion: { in: "slide-up", stagger: true } });
+  assert.deepEqual(normalizeStyle({ motion: { in: "slide-up", staggerStep: 200 } }), { motion: { in: "slide-up" } });
+  const css = styleCss(normalizeStyle({ motion: { in: "slide-up", durationMs: 750, stagger: true, staggerStep: 200, delay: 100 } })!, "s");
+  assert.match(css, /animation:ecx-in-slide-up 750ms /);
+  assert.match(css, /calc\(100ms \+ var\(--ecx-i, 0\) \* var\(--ecx-stagger-step, 200ms\)\)/);
+});
