@@ -292,10 +292,15 @@ export const DYNAMIC_NODES = [
   "query", "postTemplate", "pagination", "queryEmpty", "queryFilter", "templatePart", "syncedPattern",
 ] as const;
 
+/** Cỡ chữ của đoạn bôi đen (textStyle.size): tên → cỡ tương đối so với chữ xung quanh, nên theo giao diện và co theo màn hình. */
+export const TEXT_SIZES = { small: "0.85em", large: "1.25em", xlarge: "1.6em", huge: "2.2em" } as const;
+/** Kiểu chữ của đoạn bôi đen (textStyle.transform): IN HOA, chữ thường, Viết Hoa Đầu Từ. */
+export const TEXT_TRANSFORMS = ["uppercase", "lowercase", "capitalize"] as const;
+
 export const CORE_MARKS: Record<string, NodeSpec> = {
   bold: {}, italic: {}, underline: {}, strike: {}, code: {}, kbd: {}, footnote: { attrs: { note: s() } }, subscript: {}, superscript: {},
   highlight: { attrs: { color: s() } },
-  textStyle: { attrs: { color: s() } },
+  textStyle: { attrs: { color: s(), size: s({ enum: Object.keys(TEXT_SIZES) }), transform: s({ enum: [...TEXT_TRANSFORMS] }) } },
   link: { attrs: { href: url(), target: s(), rel: s() } },
 };
 

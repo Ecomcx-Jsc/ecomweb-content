@@ -263,10 +263,14 @@ export const DYNAMIC_NODES = [
     "queryTitle", "termDescription", "breadcrumbs", "postNavigation",
     "query", "postTemplate", "pagination", "queryEmpty", "queryFilter", "templatePart", "syncedPattern",
 ];
+/** Cỡ chữ của đoạn bôi đen (textStyle.size): tên → cỡ tương đối so với chữ xung quanh, nên theo giao diện và co theo màn hình. */
+export const TEXT_SIZES = { small: "0.85em", large: "1.25em", xlarge: "1.6em", huge: "2.2em" };
+/** Kiểu chữ của đoạn bôi đen (textStyle.transform): IN HOA, chữ thường, Viết Hoa Đầu Từ. */
+export const TEXT_TRANSFORMS = ["uppercase", "lowercase", "capitalize"];
 export const CORE_MARKS = {
     bold: {}, italic: {}, underline: {}, strike: {}, code: {}, kbd: {}, footnote: { attrs: { note: s() } }, subscript: {}, superscript: {},
     highlight: { attrs: { color: s() } },
-    textStyle: { attrs: { color: s() } },
+    textStyle: { attrs: { color: s(), size: s({ enum: Object.keys(TEXT_SIZES) }), transform: s({ enum: [...TEXT_TRANSFORMS] }) } },
     link: { attrs: { href: url(), target: s(), rel: s() } },
 };
 /** Ép giá trị theo mô tả. Trả về undefined = bỏ thuộc tính (dùng mặc định). */

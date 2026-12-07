@@ -1,5 +1,5 @@
 export { CONTENT_VERSION } from "./types.js";
-export { CONTAINER_TAGS, CORE_MARKS, CORE_NODES, DYNAMIC_NODES, FORM_FIELD_KINDS, FORM_FIELD_NAME, WIDE_BLOCKS, coerceAttr, normalizeAttrs } from "./schema.js";
+export { CONTAINER_TAGS, CORE_MARKS, CORE_NODES, DYNAMIC_NODES, FORM_FIELD_KINDS, FORM_FIELD_NAME, TEXT_SIZES, TEXT_TRANSFORMS, WIDE_BLOCKS, coerceAttr, normalizeAttrs } from "./schema.js";
 export { normalizeContent } from "./normalize.js";
 export { OVERRIDE_KEY, applyPatternOverrides, patternOverridables } from "./pattern-overrides.js";
 export { clipExcerpt } from "./excerpt.js";

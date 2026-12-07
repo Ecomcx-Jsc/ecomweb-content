@@ -30,6 +30,15 @@ export declare const CORE_NODES: Record<string, NodeSpec>;
 export declare const FORM_FIELD_NAME: RegExp;
 /** Khối động: nội dung lấy theo ngữ cảnh lúc hiển thị (website, trang, bài trong vòng lặp). */
 export declare const DYNAMIC_NODES: readonly ["siteTitle", "siteLogo", "siteTagline", "navigation", "search", "languageSwitcher", "copyright", "postTitle", "postContent", "postExcerpt", "featuredImage", "postDate", "postAuthor", "postTerms", "comments", "readMore", "commentsCount", "avatar", "queryTotal", "termList", "pageList", "archives", "loginout", "queryTitle", "termDescription", "breadcrumbs", "postNavigation", "query", "postTemplate", "pagination", "queryEmpty", "queryFilter", "templatePart", "syncedPattern"];
+/** Cỡ chữ của đoạn bôi đen (textStyle.size): tên → cỡ tương đối so với chữ xung quanh, nên theo giao diện và co theo màn hình. */
+export declare const TEXT_SIZES: {
+    readonly small: "0.85em";
+    readonly large: "1.25em";
+    readonly xlarge: "1.6em";
+    readonly huge: "2.2em";
+};
+/** Kiểu chữ của đoạn bôi đen (textStyle.transform): IN HOA, chữ thường, Viết Hoa Đầu Từ. */
+export declare const TEXT_TRANSFORMS: readonly ["uppercase", "lowercase", "capitalize"];
 export declare const CORE_MARKS: Record<string, NodeSpec>;
 /** Ép giá trị theo mô tả. Trả về undefined = bỏ thuộc tính (dùng mặc định). */
 export declare function coerceAttr(spec: AttrSpec, value: unknown): unknown;
