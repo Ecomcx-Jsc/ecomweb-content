@@ -1,3 +1,4 @@
+import { bgImageSet, parseImageSet } from "./bg-image-set.js";
 import { normalizeCustomCss, scopeCustomCss } from "./custom-css.js";
 /**
  * Kiểu dáng của khối (`attrs.style`, mọi khối): khoảng cách, cỡ chữ, màu, viền, ẩn theo khổ màn hình.
@@ -275,6 +276,11 @@ function background(v) {
     const image = responsive(v.image, bgUrl);
     if (image)
         out.image = image;
+    if (image?.base && typeof v.imageSet === "string") {
+        const set = parseImageSet(v.imageSet).map((c) => ({ url: bgUrl(c.url), w: c.w })).filter((c) => !!c.url);
+        if (set.length)
+            out.imageSet = set.map((c) => `${c.url} ${c.w}w`).join(", ");
+    }
     const sz = responsive(v.size, oneOf(BG_SIZES));
     if (sz)
         out.size = sz;
@@ -640,7 +646,7 @@ function declarations(style) {
                 out[d].push(`background-color:${colorValue(dc)}`);
             const img = fx ? undefined : bg.image?.[d];
             if (img)
-                out[d].push(`background-image:${style.gradient ? `${gradientValue(style.gradient)},` : ""}url("${img}")`);
+                out[d].push(`background-image:${style.gradient ? `${gradientValue(style.gradient)},` : ""}url("${d === "base" && !fx ? bgImageSet(bg.imageSet, img).base : img}")`);
             const sz = bg.size?.[d];
             if (sz && !fx)
                 out[d].push(`background-size:${sz}`);
@@ -801,6 +807,10 @@ export function ruleCss(selector, style, strongHover = false) {
     // Khối absolute: khối cha trực tiếp thành điểm neo (position:relative) trừ khi cha tự định vị bằng quy tắc mạnh hơn (độ ưu tiên 0)
     if (style.place?.type === "absolute" && !style.position)
         css += `:where(:has(>${sel.split(",")[0].trim()})){position:relative}`;
+    const bgs = style.background;
+    if (bgs?.image?.base && bgs.imageSet && !hasBgFx(bgs))
+        for (const r of bgImageSet(bgs.imageSet, bgs.image.base).rules)
+            css += `@media ${r.query}{${sel}{background-image:${style.gradient ? `${gradientValue(style.gradient)},` : ""}url("${r.url}")}}`; // sau quy tắc nền, trước tablet / mobile để ảnh riêng theo khổ vẫn thắng
     if (d.tablet.length)
         css += `@media (max-width:${BREAKPOINTS.tablet}px){${sel}{${d.tablet.join(";")}}}`;
     if (d.mobile.length)

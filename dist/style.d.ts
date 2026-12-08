@@ -140,6 +140,8 @@ export interface BlockBackground {
     /** 1.29: màu nền riêng theo khổ (tablet / điện thoại); màu của máy tính vẫn ở `style.color.background`. */
     color?: Responsive<string>;
     image?: Responsive<string>;
+    /** Cỡ thực của ảnh nền máy tính (`url 300w, url 768w, …`, ghi lúc chọn ảnh từ thư viện) → sinh mốc @media chọn file vừa đủ màn hình. */
+    imageSet?: string;
     size?: Responsive<"cover" | "contain" | "auto">;
     /** Điểm lấy nét "x% y%" (0–100). */
     position?: Responsive<string>;

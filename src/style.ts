@@ -1,3 +1,4 @@
+import { bgImageSet, parseImageSet } from "./bg-image-set.js";
 import { normalizeCustomCss, scopeCustomCss } from "./custom-css.js";
 /**
  * Kiểu dáng của khối (`attrs.style`, mọi khối): khoảng cách, cỡ chữ, màu, viền, ẩn theo khổ màn hình.
@@ -88,6 +89,8 @@ export interface BlockBackground {
   /** 1.29: màu nền riêng theo khổ (tablet / điện thoại); màu của máy tính vẫn ở `style.color.background`. */
   color?: Responsive<string>;
   image?: Responsive<string>;
+  /** Cỡ thực của ảnh nền máy tính (`url 300w, url 768w, …`, ghi lúc chọn ảnh từ thư viện) → sinh mốc @media chọn file vừa đủ màn hình. */
+  imageSet?: string;
   size?: Responsive<"cover" | "contain" | "auto">;
   /** Điểm lấy nét "x% y%" (0–100). */
   position?: Responsive<string>;
@@ -359,6 +362,10 @@ function background(v: unknown): BlockBackground | undefined {
   const out: BlockBackground = {};
   const bgc = responsive(v.color, color); if (bgc) out.color = bgc;
   const image = responsive(v.image, bgUrl); if (image) out.image = image;
+  if (image?.base && typeof v.imageSet === "string") {
+    const set = parseImageSet(v.imageSet).map((c) => ({ url: bgUrl(c.url), w: c.w })).filter((c): c is { url: string; w: number } => !!c.url);
+    if (set.length) out.imageSet = set.map((c) => `${c.url} ${c.w}w`).join(", ");
+  }
   const sz = responsive(v.size, oneOf(BG_SIZES)); if (sz) out.size = sz as BlockBackground["size"];
   const pos = responsive(v.position, bgPosition); if (pos) out.position = pos;
   if (v.repeat === true) out.repeat = true;
@@ -588,7 +595,7 @@ function declarations(style: BlockStyle): Record<Device, string[]> {
     for (const d of DEVICES) {
       const dc = bg.color?.[d]; if (dc) out[d].push(`background-color:${colorValue(dc)}`);
       const img = fx ? undefined : bg.image?.[d];
-      if (img) out[d].push(`background-image:${style.gradient ? `${gradientValue(style.gradient)},` : ""}url("${img}")`);
+      if (img) out[d].push(`background-image:${style.gradient ? `${gradientValue(style.gradient)},` : ""}url("${d === "base" && !fx ? bgImageSet(bg.imageSet, img).base : img}")`);
       const sz = bg.size?.[d]; if (sz && !fx) out[d].push(`background-size:${sz}`);
       const pos = bg.position?.[d]; if (pos && !fx) out[d].push(`background-position:${pos}`);
     }
@@ -727,6 +734,8 @@ export function ruleCss(selector: string, style: BlockStyle, strongHover = false
   let css = d.base.length ? `${sel}{${d.base.join(";")}}` : "";
   // Khối absolute: khối cha trực tiếp thành điểm neo (position:relative) trừ khi cha tự định vị bằng quy tắc mạnh hơn (độ ưu tiên 0)
   if (style.place?.type === "absolute" && !style.position) css += `:where(:has(>${sel.split(",")[0].trim()})){position:relative}`;
+  const bgs = style.background;
+  if (bgs?.image?.base && bgs.imageSet && !hasBgFx(bgs)) for (const r of bgImageSet(bgs.imageSet, bgs.image.base).rules) css += `@media ${r.query}{${sel}{background-image:${style.gradient ? `${gradientValue(style.gradient)},` : ""}url("${r.url}")}}`; // sau quy tắc nền, trước tablet / mobile để ảnh riêng theo khổ vẫn thắng
   if (d.tablet.length) css += `@media (max-width:${BREAKPOINTS.tablet}px){${sel}{${d.tablet.join(";")}}}`;
   if (d.mobile.length) css += `@media (max-width:${BREAKPOINTS.mobile}px){${sel}{${d.mobile.join(";")}}}`;
   for (const h of style.hide ?? []) {
