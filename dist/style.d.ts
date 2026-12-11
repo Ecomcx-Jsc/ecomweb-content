@@ -237,6 +237,12 @@ export declare function styleCss(style: BlockStyle, cls?: string): string;
  * (kiểu mặc định theo loại khối / phần tử). Bộ chọn do mã gọi đưa vào, không lấy từ dữ liệu người dùng.
  */
 export declare function ruleCss(selector: string, style: BlockStyle, strongHover?: boolean): string;
+/**
+ * Hàng bảng (<tr>): CSS bỏ qua padding của hàng → chuyển xuống các ô (trên/dưới mọi ô, trái ô đầu, phải ô cuối).
+ * Chỉ gọi cho khối tableRow (trình soạn + website), cạnh styleCss. Độ ưu tiên (0,1,1) — thấp hơn kiểu riêng của ô (.c.c),
+ * nên padding riêng của ô luôn thắng bất kể thứ tự CSS; cao hơn CSS bảng kiểu `table td` của theme.
+ */
+export declare function tableRowCss(style: BlockStyle, cls?: string): string;
 /** Gom CSS cho cả một cây nội dung: trả về css (mỗi class một lần) — website và trình soạn dùng chung. */
 export declare function collectStyles(styles: Iterable<BlockStyle>): string;
 /** Biến thể kiểu (`blockStyle`): tên preset → class `ecx-is-<tên>`. */

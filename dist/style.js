@@ -861,6 +861,34 @@ export function ruleCss(selector, style, strongHover = false) {
         css += `${each(" > *")}{margin-block:0}`;
     return css;
 }
+/**
+ * Hàng bảng (<tr>): CSS bỏ qua padding của hàng → chuyển xuống các ô (trên/dưới mọi ô, trái ô đầu, phải ô cuối).
+ * Chỉ gọi cho khối tableRow (trình soạn + website), cạnh styleCss. Độ ưu tiên (0,1,1) — thấp hơn kiểu riêng của ô (.c.c),
+ * nên padding riêng của ô luôn thắng bất kể thứ tự CSS; cao hơn CSS bảng kiểu `table td` của theme.
+ */
+export function tableRowCss(style, cls = styleClass(style)) {
+    if (!style.padding)
+        return "";
+    const sel = `.${cls}`;
+    const at = (target) => sel.split(",").map((x) => `${x.trim()}>${target}`).join(",");
+    let css = "";
+    for (const d of DEVICES) {
+        const v = style.padding[d];
+        if (v === undefined)
+            continue;
+        const box = typeof v === "string" ? { top: v, right: v, bottom: v, left: v } : v;
+        const all = ["top", "bottom"].filter((x) => box[x] !== undefined).map((x) => `padding-${x}:${spacing(box[x])}`);
+        let rules = all.length ? `${at(":is(td,th)")}{${all.join(";")}}` : "";
+        if (box.left !== undefined)
+            rules += `${at(":is(td,th):where(:first-child)")}{padding-left:${spacing(box.left)}}`;
+        if (box.right !== undefined)
+            rules += `${at(":is(td,th):where(:last-child)")}{padding-right:${spacing(box.right)}}`;
+        if (!rules)
+            continue;
+        css += d === "base" ? rules : `@media (max-width:${BREAKPOINTS[d]}px){${rules}}`;
+    }
+    return css;
+}
 /** Gom CSS cho cả một cây nội dung: trả về css (mỗi class một lần) — website và trình soạn dùng chung. */
 export function collectStyles(styles) {
     const seen = new Map();

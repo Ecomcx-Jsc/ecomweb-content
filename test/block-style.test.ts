@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { collectStyles, normalizeContent, normalizeStyle, styleClass, styleCss } from "../src/index.js";
+import { collectStyles, normalizeContent, normalizeStyle, styleClass, styleCss, tableRowCss } from "../src/index.js";
 
 test("style: dạng gọn thành theo khổ, thứ tự khoá cố định, giá trị lạ bị bỏ", () => {
   assert.deepEqual(normalizeStyle({
@@ -85,4 +85,14 @@ test("style: place + zIndex không ép position:relative đè lên absolute", ()
   assert.match(abs, /z-index:3/);
   // không có place: zIndex vẫn cần position:relative để có hiệu lực
   assert.match(styleCss(normalizeStyle({ zIndex: 3 })!, "c"), /position:relative/);
+});
+
+test("style: hàng bảng — padding chuyển xuống các ô (trên/dưới mọi ô, trái ô đầu, phải ô cuối)", () => {
+  const s = normalizeStyle({ padding: { base: { top: "23px", right: "10px", bottom: "23px", left: "8px" }, mobile: "4px" } })!;
+  assert.ok(!styleCss(s, "r").includes("td"), "khối thường không sinh CSS cho ô");
+  const css = tableRowCss(s, "r");
+  assert.ok(css.includes(".r>:is(td,th){padding-top:23px;padding-bottom:23px}"), css);
+  assert.ok(css.includes(".r>:is(td,th):where(:first-child){padding-left:8px}"), css);
+  assert.ok(css.includes(".r>:is(td,th):where(:last-child){padding-right:10px}"), css);
+  assert.match(css, /@media \(max-width:640px\)\{\.r>:is\(td,th\)\{padding-top:4px;padding-bottom:4px\}/);
 });
