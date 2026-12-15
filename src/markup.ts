@@ -20,6 +20,14 @@ export interface BlockShell {
 
 type Attrs = Record<string, any>;
 
+const IFX_PICK = (list: string[], v: unknown) => (list.includes(String(v)) && String(v) !== "none" && String(v) !== "0" ? String(v) : undefined);
+/** Hiệu ứng icon của nút (xoay/lật/khoảng cách/rê/lặp) — cùng logic buttonIconFx của trình soạn; không đặt gì = không class, không style. */
+function buttonIconFx(a: Attrs): { className?: string; style: Record<string, string> } {
+  const rot = IFX_PICK(["90", "180", "270"], a.iconRotate), hov = IFX_PICK(["slide", "bounce", "spin", "shake"], a.iconHoverFx), loop = IFX_PICK(["spin", "pulse"], a.iconLoopFx);
+  const gap = Number(a.iconGap), hasGap = a.iconGap != null && a.iconGap !== "" && Number.isFinite(gap);
+  return { className: cls(rot && `ecx-ifx-r${rot}`, a.iconFlip === true && "ecx-ifx-flip", hov && `ecx-ifx-h-${hov}`, loop && `ecx-ifx-l-${loop}`, hasGap && "ecx-ifx-gap"), style: hasGap ? { "--ecx-ifx-gap": `${Math.min(32, Math.max(0, Math.round(gap)))}px` } : {} };
+}
+
 const cls = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" ") || undefined;
 
 /** `text-align` chỉ ghi khi khác mặc định (left) — website không in thừa. */
@@ -82,12 +90,13 @@ export function blockShell(type: string, attrs: Attrs = {}, parent?: { type: str
           : { background: "var(--ecx-btn-bg, var(--ecx-button-bg, var(--cms-button-bg, var(--ecx-color-primary, #1a597b))))", color: "var(--ecx-btn-color, var(--ecx-button-fg, var(--cms-button-fg, var(--ecx-color-primary-fg, #fff))))" };
       // 1.26: có icon → flex (icon + chữ thẳng hàng, cách nhau); rộng hết khung → block / flex, chữ giữa
       const icon = !!buttonIcon(attrs), full = attrs.width === "full";
+      const fx = icon ? buttonIconFx(attrs) : { className: undefined, style: {} };
       // icon hiện khi rê: khoảng cách icon–chữ nằm ở lề của icon (CSS) để lúc ẩn không còn khe
       const layout: Record<string, string> = icon ? { display: full ? "flex" : "inline-flex", alignItems: "center", justifyContent: "center", gap: attrs.iconReveal === true && attrs.iconOnly !== true ? "0" : "0.5em" } : { display: full ? "block" : "inline-block" };
       return {
-        tag: "a", className: cls("ecx-button cms-button", `ecx-button-${variant} cms-button-${variant}`, full && "is-full", icon && attrs.iconOnly === true && "is-icon-only", icon && attrs.iconReveal === true && attrs.iconOnly !== true && "is-icon-reveal"),
+        tag: "a", className: cls("ecx-button cms-button", `ecx-button-${variant} cms-button-${variant}`, full && "is-full", icon && attrs.iconOnly === true && "is-icon-only", icon && attrs.iconReveal === true && attrs.iconOnly !== true && "is-icon-reveal", fx.className),
         // Token (style.css › :root) — theme đổi bằng biến; inline giữ màu nút thắng CSS link của theme
-        style: { ...layout, ...(full ? { textAlign: "center" } : {}), padding: icon && attrs.iconOnly === true ? "var(--ecx-button-padding-icon, 0.6em)" : "var(--ecx-button-padding, 0.6em 1.2em)", borderRadius: "var(--ecx-button-radius, 8px)", textDecoration: "none", fontWeight: "var(--ecx-button-font-weight, 600)", lineHeight: 1.2, ...look },
+        style: { ...layout, ...(full ? { textAlign: "center" } : {}), padding: icon && attrs.iconOnly === true ? "var(--ecx-button-padding-icon, 0.6em)" : "var(--ecx-button-padding, 0.6em 1.2em)", borderRadius: "var(--ecx-button-radius, 8px)", textDecoration: "none", fontWeight: "var(--ecx-button-font-weight, 600)", lineHeight: 1.2, ...look, ...fx.style },
         // Chỉ icon: chữ của nút thành nhãn cho trình đọc màn hình (khi không đặt nhãn riêng)
         ...(typeof attrs.ariaLabel === "string" && attrs.ariaLabel.trim() ? { attrs: { "aria-label": attrs.ariaLabel.trim().slice(0, 200) } }
           : icon && attrs.iconOnly === true && typeof attrs.text === "string" && attrs.text.trim() ? { attrs: { "aria-label": attrs.text.trim().slice(0, 200) } } : {}),

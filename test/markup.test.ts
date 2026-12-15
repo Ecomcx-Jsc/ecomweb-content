@@ -76,3 +76,14 @@ test("icon cạnh chữ 1.29: vỏ có class + biến mặt nạ + chú thích; 
   assert.equal(blockShell("paragraph", { icon: "rocket" })!.className, undefined);
   assert.equal(blockShell("paragraph", {})!.className, undefined);
 });
+
+test("button icon fx: nút cũ không đổi; thuộc tính mới → class + biến gap; không icon → bỏ qua", () => {
+  const base = { text: "Mua", icon: "arrowRight" };
+  const old = blockShell("button", base)!;
+  assert.doesNotMatch(old.className!, /ifx/);
+  assert.equal(JSON.stringify(blockShell("button", { ...base, iconRotate: "0", iconHoverFx: "none", iconLoopFx: "none", iconFlip: false })), JSON.stringify(old));
+  const s = blockShell("button", { ...base, iconRotate: "90", iconFlip: true, iconHoverFx: "bounce", iconLoopFx: "pulse", iconGap: 99 })!;
+  assert.match(s.className!, /ecx-ifx-r90 ecx-ifx-flip ecx-ifx-h-bounce ecx-ifx-l-pulse ecx-ifx-gap$/);
+  assert.equal(s.style!["--ecx-ifx-gap"], "32px");
+  assert.equal(blockShell("button", { text: "x", iconRotate: "90", iconGap: 4 })!.className, blockShell("button", { text: "x" })!.className);
+});
