@@ -9,6 +9,7 @@ import { normalizeCustomCss, scopeCustomCss } from "./custom-css.js";
 export const BREAKPOINTS = { tablet: 1024, mobile: 640 } as const;
 export const DEVICES = ["base", "tablet", "mobile"] as const;
 export type Device = (typeof DEVICES)[number];
+export interface TextShadow { x: number; y: number; blur: number; color: string }
 export type Responsive<T> = Partial<Record<Device, T>>;
 export type Box = string | Partial<Record<"top" | "right" | "bottom" | "left", string>>;
 /** Bo góc: một giá trị cho cả 4 góc, hoặc từng góc (1.26). */
@@ -30,8 +31,8 @@ export interface BlockStyle {
   textDecoration?: string;
   textTransform?: string;
   textAlign?: Responsive<string>;
-  /** 1.29: bóng chữ tự chỉnh (px, màu) và chữ xếp dọc. */
-  textShadow?: { x: number; y: number; blur: number; color: string };
+  /** 1.29: bóng chữ tự chỉnh (px, màu) và chữ xếp dọc. Theo khổ (như cỡ chữ); dạng cũ `{x,y,blur,color}` = khổ gốc. */
+  textShadow?: Responsive<TextShadow>;
   writingMode?: "vertical";
   /** 1.31: làm mờ phần nền phía sau khối (kính mờ), px 0–40. */
   backdropBlur?: string;
@@ -312,7 +313,7 @@ const bgPosition = (v: unknown) => {
   const m = typeof v === "string" ? /^(\d{1,3})% (\d{1,3})%$/.exec(v.trim()) : null;
   return m && Number(m[1]) <= 100 && Number(m[2]) <= 100 ? `${Number(m[1])}% ${Number(m[2])}%` : undefined;
 };
-function textShadow(v: unknown): BlockStyle["textShadow"] {
+function textShadow(v: unknown): TextShadow | undefined {
   if (!isObj(v)) return undefined;
   const x = int(-50, 50)(v.x), y = int(-50, 50)(v.y), blur = int(0, 50)(v.blur), c = color(v.color);
   return x !== undefined && y !== undefined && blur !== undefined && c ? { x, y, blur, color: c } : undefined;
@@ -445,7 +446,7 @@ export function normalizeStyle(v: unknown): BlockStyle | undefined {
   set("textDecoration", oneOf(DECORATIONS)(v.textDecoration));
   set("textTransform", oneOf(TRANSFORMS)(v.textTransform));
   set("textAlign", responsive(v.textAlign, oneOf(ALIGNS)));
-  set("textShadow", textShadow(v.textShadow));
+  set("textShadow", responsive(v.textShadow, textShadow));
   set("writingMode", oneOf(["vertical"])(v.writingMode) as "vertical" | undefined);
   if (isObj(v.place) && (PLACE_TYPES as readonly string[]).includes(String(v.place.type))) {
     const pl: NonNullable<BlockStyle["place"]> = { type: v.place.type as never };
@@ -524,6 +525,7 @@ function declarations(style: BlockStyle): Record<Device, string[]> {
     const fs = style.fontSize?.[d]; if (fs !== undefined) out[d].push(`font-size:${fontSize(fs)}`);
     const lh = style.lineHeight?.[d]; if (lh !== undefined) out[d].push(`line-height:${lh}`);
     const ls = style.letterSpacing?.[d]; if (ls !== undefined) out[d].push(`letter-spacing:${lit(ls) ? ls : `var(--ecx-letter-spacing-${ls})`}`);
+    const sh = style.textShadow?.[d]; if (sh !== undefined) out[d].push(`text-shadow:${sh.x}px ${sh.y}px ${sh.blur}px ${colorValue(sh.color)}`);
     const ta = style.textAlign?.[d]; if (ta !== undefined) out[d].push(`text-align:${ta}`);
     const od = style.order?.[d]; if (od !== undefined) out[d].push(`order:${od}`);
   }
@@ -532,7 +534,6 @@ function declarations(style: BlockStyle): Record<Device, string[]> {
   if (style.fontStyle) out.base.push(`font-style:${style.fontStyle}`);
   if (style.textDecoration) out.base.push(`text-decoration:${style.textDecoration}`);
   if (style.textTransform) out.base.push(`text-transform:${style.textTransform}`);
-  if (style.textShadow) out.base.push(`text-shadow:${style.textShadow.x}px ${style.textShadow.y}px ${style.textShadow.blur}px ${colorValue(style.textShadow.color)}`);
   if (style.writingMode) out.base.push("writing-mode:vertical-rl", "text-orientation:mixed");
   if (style.background?.video) out.base.push("position:relative", "isolation:isolate", "overflow:hidden");
   if (style.backdropBlur) out.base.push(`backdrop-filter:blur(${style.backdropBlur})`, `-webkit-backdrop-filter:blur(${style.backdropBlur})`);

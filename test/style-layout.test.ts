@@ -144,3 +144,15 @@ test("bóng chữ tự chỉnh + chữ dọc 1.29: ra CSS text-shadow / writing-
   assert.equal(normalizeStyle({ textShadow: { x: 99, y: 4, blur: 8, color: "black" }, writingMode: "sideways" }), undefined);
   assert.equal(normalizeStyle({ textShadow: { x: 1, y: 1, blur: 1 } }), undefined);
 });
+
+test("bóng chữ theo khổ: tablet / mobile có @media riêng, không ghi đè khổ gốc; dạng cũ = khổ gốc", () => {
+  const st = normalizeStyle({ textShadow: { base: { x: 1, y: 1, blur: 2, color: "black" }, tablet: { x: 4, y: 4, blur: 8, color: "black" } } })!;
+  assert.deepEqual(Object.keys(st.textShadow!), ["base", "tablet"]);
+  const css = styleCss(st, "x");
+  assert.match(css, /^\.x\.x\{text-shadow:1px 1px 2px [^}]*\}/);
+  assert.match(css, /@media \(max-width:1024px\)\{\.x\.x\{text-shadow:4px 4px 8px /);
+  assert.doesNotMatch(css, /@media \(max-width:640px\)/);
+  const legacy = normalizeStyle({ textShadow: { x: 2, y: 4, blur: 8, color: "black" } })!;
+  assert.deepEqual(Object.keys(legacy.textShadow!), ["base"]);
+  assert.equal(normalizeStyle({ textShadow: { tablet: { x: 99, y: 4, blur: 8, color: "black" } } }), undefined);
+});

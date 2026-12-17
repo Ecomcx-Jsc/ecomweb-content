@@ -10,6 +10,12 @@ export declare const BREAKPOINTS: {
 };
 export declare const DEVICES: readonly ["base", "tablet", "mobile"];
 export type Device = (typeof DEVICES)[number];
+export interface TextShadow {
+    x: number;
+    y: number;
+    blur: number;
+    color: string;
+}
 export type Responsive<T> = Partial<Record<Device, T>>;
 export type Box = string | Partial<Record<"top" | "right" | "bottom" | "left", string>>;
 /** Bo góc: một giá trị cho cả 4 góc, hoặc từng góc (1.26). */
@@ -30,13 +36,8 @@ export interface BlockStyle {
     textDecoration?: string;
     textTransform?: string;
     textAlign?: Responsive<string>;
-    /** 1.29: bóng chữ tự chỉnh (px, màu) và chữ xếp dọc. */
-    textShadow?: {
-        x: number;
-        y: number;
-        blur: number;
-        color: string;
-    };
+    /** 1.29: bóng chữ tự chỉnh (px, màu) và chữ xếp dọc. Theo khổ (như cỡ chữ); dạng cũ `{x,y,blur,color}` = khổ gốc. */
+    textShadow?: Responsive<TextShadow>;
     writingMode?: "vertical";
     /** 1.31: làm mờ phần nền phía sau khối (kính mờ), px 0–40. */
     backdropBlur?: string;

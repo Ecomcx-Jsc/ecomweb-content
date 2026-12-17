@@ -87,10 +87,12 @@
               "attrs": {
                 "style": {
                   "textShadow": {
-                    "x": 2,
-                    "y": 4,
-                    "blur": 8,
-                    "color": "black/40"
+                    "base": {
+                      "x": 2,
+                      "y": 4,
+                      "blur": 8,
+                      "color": "black/40"
+                    }
                   },
                   "writingMode": "vertical"
                 }

@@ -401,7 +401,7 @@ export function normalizeStyle(v) {
     set("textDecoration", oneOf(DECORATIONS)(v.textDecoration));
     set("textTransform", oneOf(TRANSFORMS)(v.textTransform));
     set("textAlign", responsive(v.textAlign, oneOf(ALIGNS)));
-    set("textShadow", textShadow(v.textShadow));
+    set("textShadow", responsive(v.textShadow, textShadow));
     set("writingMode", oneOf(["vertical"])(v.writingMode));
     if (isObj(v.place) && PLACE_TYPES.includes(String(v.place.type))) {
         const pl = { type: v.place.type };
@@ -527,6 +527,9 @@ function declarations(style) {
         const ls = style.letterSpacing?.[d];
         if (ls !== undefined)
             out[d].push(`letter-spacing:${lit(ls) ? ls : `var(--ecx-letter-spacing-${ls})`}`);
+        const sh = style.textShadow?.[d];
+        if (sh !== undefined)
+            out[d].push(`text-shadow:${sh.x}px ${sh.y}px ${sh.blur}px ${colorValue(sh.color)}`);
         const ta = style.textAlign?.[d];
         if (ta !== undefined)
             out[d].push(`text-align:${ta}`);
@@ -544,8 +547,6 @@ function declarations(style) {
         out.base.push(`text-decoration:${style.textDecoration}`);
     if (style.textTransform)
         out.base.push(`text-transform:${style.textTransform}`);
-    if (style.textShadow)
-        out.base.push(`text-shadow:${style.textShadow.x}px ${style.textShadow.y}px ${style.textShadow.blur}px ${colorValue(style.textShadow.color)}`);
     if (style.writingMode)
         out.base.push("writing-mode:vertical-rl", "text-orientation:mixed");
     if (style.background?.video)
