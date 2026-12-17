@@ -896,7 +896,7 @@
   :where(.ecx-inline-image) { display: inline-block; height: 1.2em; width: auto; max-width: 100%; vertical-align: middle; margin: 0 .15em; }
 
   /* WCAG 2.4.7: nút lightbox (client đặt inline all:unset nên cần !important) và khung nhúng (iframe bản đồ / video) có viền focus nhìn thấy */
-  .ecx-lightbox-trigger:focus-visible { outline: var(--ecx-focus-ring, 2px solid currentColor) !important; outline-offset: var(--ecx-focus-offset, 2px) !important; }
+  :where(.ecx-lightbox-trigger:focus-visible) { outline: var(--ecx-focus-ring, 2px solid currentColor) !important; outline-offset: var(--ecx-focus-offset, 2px) !important; }
   :where(.ecx-content) :where(iframe:focus-visible, video:focus-visible, [tabindex]:focus-visible) { outline: var(--ecx-focus-ring); outline-offset: var(--ecx-focus-offset); }
 
 }
