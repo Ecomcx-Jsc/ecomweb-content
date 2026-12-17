@@ -28,6 +28,7 @@ export function defineBlock(input) {
         attributes: { ...input.attributes },
         version,
         migrate: { ...input.migrate },
+        ...(input.example ? { example: { attributes: { ...input.example.attributes }, text: input.example.text } } : {}),
         ...(input.placeholder ? { placeholder: { fields: input.placeholder.fields?.slice(), required: input.placeholder.required?.slice() } } : {}),
     });
 }

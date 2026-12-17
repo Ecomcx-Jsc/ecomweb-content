@@ -791,7 +791,7 @@ const HOVER_FX = {
     lift: "transform:translateY(-4px);box-shadow:0 12px 24px rgb(0 0 0 / .12)",
     grow: "transform:scale(1.04)",
     brighten: "filter:brightness(1.08)",
-    glow: "box-shadow:0 0 28px color-mix(in srgb, var(--ecx-accent, var(--primary, #1a597b)) 45%, transparent)",
+    glow: "box-shadow:0 0 28px color-mix(in srgb, var(--ecx-accent, var(--ecx-color-primary, #1a597b)) 45%, transparent)",
     rotate: "transform:rotate(3deg)",
     tilt: "transform:perspective(800px) rotateX(4deg) rotateY(-6deg) scale(1.02)",
     gray: "filter:grayscale(0)",
