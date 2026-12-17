@@ -42,7 +42,11 @@ export interface BlockDefinitionInput {
    * `media` / `text` / `textarea` / `url` / `number`); `required`: thuộc tính bắt buộc — còn trống thì khối có viền cam "Còn thiếu: …".
    */
   placeholder?: BlockPlaceholder;
+  /** Dữ liệu MẪU cho thẻ xem trước ở bảng chèn (như `example` của block.json WordPress): thuộc tính + chữ / khối con. Không khai → dùng giá trị mặc định. */
+  example?: BlockExample;
 }
+
+export interface BlockExample { attributes?: Record<string, unknown>; /** Khối `inline`: chữ mẫu. */ text?: string }
 
 export interface BlockPlaceholder { fields?: string[]; required?: string[] }
 
@@ -54,6 +58,7 @@ export interface BlockDefinition extends Required<Pick<BlockDefinitionInput, "na
   attributes: Record<string, BlockAttrSpec>;
   migrate: Record<number, (attrs: Record<string, unknown>) => Record<string, unknown>>;
   placeholder?: BlockPlaceholder;
+  example?: BlockExample;
 }
 
 /** Thuộc tính lưu phiên bản của khối trong dữ liệu (chỉ khi version > 1). */
@@ -84,6 +89,7 @@ export function defineBlock(input: BlockDefinitionInput): BlockDefinition {
     attributes: { ...input.attributes },
     version,
     migrate: { ...input.migrate },
+    ...(input.example ? { example: { attributes: { ...input.example.attributes }, text: input.example.text } } : {}),
     ...(input.placeholder ? { placeholder: { fields: input.placeholder.fields?.slice(), required: input.placeholder.required?.slice() } } : {}),
   });
 }
