@@ -17,6 +17,8 @@ export interface TextShadow {
     color: string;
 }
 export type Responsive<T> = Partial<Record<Device, T>>;
+/** fix20: giá trị một khổ (dạng cũ — hiểu là khổ gốc) hoặc theo khổ `{ base, tablet, mobile }`. */
+export type Dev<T> = T | Responsive<T>;
 export type Box = string | Partial<Record<"top" | "right" | "bottom" | "left", string>>;
 /** Bo góc: một giá trị cho cả 4 góc, hoặc từng góc (1.26). */
 export type Corners = string | Partial<Record<"topLeft" | "topRight" | "bottomRight" | "bottomLeft", string>>;
@@ -27,14 +29,14 @@ export interface BlockStyle {
     width?: Responsive<string>;
     maxWidth?: Responsive<string>;
     minHeight?: Responsive<string>;
-    fontFamily?: string;
+    fontFamily?: Dev<string>;
     fontSize?: Responsive<string>;
     lineHeight?: Responsive<number>;
     letterSpacing?: Responsive<string>;
-    fontWeight?: string;
-    fontStyle?: string;
-    textDecoration?: string;
-    textTransform?: string;
+    fontWeight?: Dev<string>;
+    fontStyle?: Dev<string>;
+    textDecoration?: Dev<string>;
+    textTransform?: Dev<string>;
     textAlign?: Responsive<string>;
     /** 1.29: bóng chữ tự chỉnh (px, màu) và chữ xếp dọc. Theo khổ (như cỡ chữ); dạng cũ `{x,y,blur,color}` = khổ gốc. */
     textShadow?: Responsive<TextShadow>;
@@ -42,30 +44,30 @@ export interface BlockStyle {
     /** 1.31: làm mờ phần nền phía sau khối (kính mờ), px 0–40. */
     backdropBlur?: string;
     color?: {
-        text?: string;
-        background?: string;
+        text?: Dev<string>;
+        background?: Dev<string>;
     };
     /** `width`: một giá trị hoặc từng cạnh (1.26). */
     border?: {
-        width?: Box;
-        style?: string;
-        color?: string;
+        width?: Dev<Box>;
+        style?: Dev<string>;
+        color?: Dev<string>;
     };
-    radius?: Corners;
+    radius?: Dev<Corners>;
     hide?: Array<"desktop" | "tablet" | "mobile">;
     /** Bố cục khối chứa (1.15): xếp ngang/dọc (flex) hoặc lưới — khối con xếp theo đây. */
     layout?: BlockLayout;
     /** Nền chuyển màu (1.15): preset của theme (`brand` → --ecx-gradient-brand) hoặc linear/radial-gradient đã kiểm. */
-    gradient?: string;
+    gradient?: Dev<string>;
     /** Chữ chuyển màu (1.26): như `gradient`, tô lên nét chữ. */
-    textGradient?: string;
+    textGradient?: Dev<string>;
     /** Màu liên kết bên trong khối và khi rê (1.26). */
     link?: {
-        color?: string;
-        hover?: string;
+        color?: Dev<string>;
+        hover?: Dev<string>;
     };
     /** Đổ bóng (1.15): preset (`sm` `md` `lg` `xl` có sẵn, theme thêm) hoặc `none`. */
-    shadow?: string;
+    shadow?: Dev<string>;
     /** Tỉ lệ khung (1.15). */
     aspectRatio?: string;
     /** Ghim khi cuộn (1.15): `{ type: "sticky", top }`. */
@@ -94,14 +96,14 @@ export interface BlockStyle {
     /** Khi rê chuột (1.15): màu chữ / nền / viền, bóng, nhấc lên. */
     hover?: {
         color?: {
-            text?: string;
-            background?: string;
+            text?: Dev<string>;
+            background?: Dev<string>;
         };
         border?: {
-            color?: string;
+            color?: Dev<string>;
         };
-        shadow?: string;
-        lift?: boolean;
+        shadow?: Dev<string>;
+        lift?: Dev<boolean>;
     };
     /** Chuyển động (1.16): hiệu ứng khi cuộn tới (`in`) và khi rê chuột (`hover`). */
     motion?: BlockMotion;
@@ -214,6 +216,14 @@ export declare function blockBgVideo(style: unknown): string | null;
 export declare const PLACE_TYPES: readonly ["relative", "absolute", "fixed"];
 export declare const TRANSFORM_ORIGINS: readonly ["top left", "top", "top right", "left", "center", "right", "bottom left", "bottom", "bottom right"];
 export declare const DIVIDER_PATHS: Record<BlockDivider["shape"], string>;
+/** Giá trị theo khổ `{base,tablet,mobile}` (khác các đối tượng khác: cạnh, góc, nhóm…). */
+export declare const isDeviceMap: (v: unknown) => v is Responsive<unknown>;
+/** Giá trị RIÊNG của một khổ (không kế thừa); giá trị đơn = khổ gốc. */
+export declare function deviceValue<T>(v: Dev<T> | undefined, d: Device): T | undefined;
+/** Giá trị hiệu lực của một khổ: điện thoại kế thừa máy tính bảng kế thừa máy tính. */
+export declare function effectiveValue<T>(v: Dev<T> | undefined, d: Device): T | undefined;
+/** Ghi (hoặc xoá, khi x rỗng) giá trị của một khổ; còn mỗi khổ gốc thì trả lại giá trị đơn (dạng gọn). */
+export declare function withDevice<T>(v: Dev<T> | undefined, d: Device, x: T | undefined | null): Dev<T> | undefined;
 /** Chuẩn hoá `attrs.style`: giữ đúng thứ tự khoá, bỏ giá trị không hợp lệ. Rỗng → undefined. */
 export declare function normalizeStyle(v: unknown): BlockStyle | undefined;
 /** Độ dài / preset khoảng cách hợp lệ → giá trị CSS (preset thành biến); không hợp lệ → undefined. Dùng cho thuộc tính khối như chiều cao khoảng trống. */

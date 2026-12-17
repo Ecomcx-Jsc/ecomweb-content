@@ -19,7 +19,7 @@ const BOX = ["background", "border", "radius", "shadow", "padding"];
 const TEXT = ["typography", "color", "margin"];
 const ICON = ["color", "background", "iconSize", "padding", "radius", "border", "margin"];
 const FILTERS = ["none", "grayscale", "sepia", "blur", "bright", "dim", "saturate"];
-export const CORE_CONTROLS = [
+const RAW_CORE_CONTROLS = [
     defineBlockControls({ id: "core/text", blocks: ["heading", "paragraph"], attributes: {
             textShadow: choice("text", ["sm", "md", "lg"], { [W]: "text-shadow: var(--ecx-text-shadow-{{VALUE}})" }),
             // Icon cạnh chữ (đặt ở Cài đặt): màu, cỡ, khoảng cách tới chữ
@@ -382,6 +382,13 @@ export const CORE_CONTROLS = [
             icon: { label: "%part.icon%", selector: `${W} .ecx-widget-icon`, props: ["color", "iconSize", "margin"], toggle: true },
         } }),
 ];
+/** Nhóm ô theo khổ màn hình: màu, bo góc, bóng, chữ, hover… (fix20) — cấu trúc / nội dung (số cột, hướng, bật tắt) giữ chung. */
+const RESPONSIVE_NAME = /Hover|Color|Radius|Shadow|Font|Opacity|Filter|Blend|Stroke/;
+const RESPONSIVE_TYPES = new Set(["color", "length", "enum", "number"]);
+export const CORE_CONTROLS = RAW_CORE_CONTROLS.map((c) => ({
+    ...c,
+    attributes: Object.fromEntries(Object.entries(c.attributes).map(([n, s]) => [n, !s.responsive && RESPONSIVE_NAME.test(n) && RESPONSIVE_TYPES.has(s.type) ? { ...s, responsive: true } : s])),
+}));
 /** Ô Kiểu dáng lõi của một loại khối (tên thuộc tính → mô tả), theo thứ tự khai báo. */
 export function coreControlsFor(type) {
     return Object.assign({}, ...CORE_CONTROLS.filter((c) => c.blocks === "*" || c.blocks.includes(type)).map((c) => c.attributes));

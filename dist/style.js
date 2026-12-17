@@ -127,17 +127,18 @@ function hover(v) {
     if (!isObj(v))
         return undefined;
     const out = {};
-    const c = group(v.color, { text: color, background: color });
+    const c = group(v.color, { text: dev(color), background: dev(color) });
     if (c)
         out.color = c;
-    const b = group(v.border, { color });
+    const b = group(v.border, { color: dev(color) });
     if (b)
         out.border = b;
-    const sh = shadow(v.shadow);
+    const sh = dev(shadow)(v.shadow);
     if (sh)
         out.shadow = sh;
-    if (v.lift === true)
-        out.lift = true;
+    const lift = dev((x) => (typeof x === "boolean" ? x : undefined))(v.lift);
+    if (lift === true || (lift && typeof lift === "object"))
+        out.lift = lift;
     return Object.keys(out).length ? out : undefined;
 }
 /** Số nguyên trong khoảng [min, max] (nhận cả chuỗi số) hoặc undefined. */
@@ -324,6 +325,26 @@ function background(v) {
     return Object.keys(out).length ? out : undefined;
 }
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+/** Giá trị theo khổ `{base,tablet,mobile}` (khác các đối tượng khác: cạnh, góc, nhóm…). */
+export const isDeviceMap = (v) => isObj(v) && DEVICES.some((d) => d in v);
+/** Giá trị RIÊNG của một khổ (không kế thừa); giá trị đơn = khổ gốc. */
+export function deviceValue(v, d) {
+    return isDeviceMap(v) ? v[d] : d === "base" ? v : undefined;
+}
+/** Giá trị hiệu lực của một khổ: điện thoại kế thừa máy tính bảng kế thừa máy tính. */
+export function effectiveValue(v, d) {
+    return deviceValue(v, d) ?? (d === "mobile" ? deviceValue(v, "tablet") : undefined) ?? (d !== "base" ? deviceValue(v, "base") : undefined);
+}
+/** Ghi (hoặc xoá, khi x rỗng) giá trị của một khổ; còn mỗi khổ gốc thì trả lại giá trị đơn (dạng gọn). */
+export function withDevice(v, d, x) {
+    const r = isDeviceMap(v) ? { ...v } : v === undefined ? {} : { base: v };
+    if (x === undefined || x === null || x === "")
+        delete r[d];
+    else
+        r[d] = x;
+    const k = Object.keys(r);
+    return !k.length ? undefined : k.length === 1 && k[0] === "base" ? r.base : r;
+}
 const size = (v) => (typeof v === "string" && (LENGTH.test(v) || PRESET.test(v)) ? v : undefined);
 const color = (v) => (typeof v === "string" && (COLOR.test(v.trim()) || PRESET.test(v) || PRESET_ALPHA.test(v.trim())) ? v.trim() : undefined);
 const oneOf = (list) => (v) => (typeof v === "string" && list.includes(v) ? v : undefined);
@@ -368,6 +389,18 @@ function responsive(v, fn) {
     }
     return Object.keys(out).length ? out : undefined;
 }
+/** Như `responsive` nhưng giữ giá trị đơn khi chỉ có khổ gốc (nội dung cũ không đổi). */
+function dev(fn) {
+    return (v) => {
+        if (!isDeviceMap(v))
+            return fn(v);
+        const r = responsive(v, fn);
+        if (!r)
+            return undefined;
+        const k = Object.keys(r);
+        return k.length === 1 && k[0] === "base" ? r.base : r;
+    };
+}
 function group(v, fields) {
     if (!isObj(v))
         return undefined;
@@ -392,14 +425,14 @@ export function normalizeStyle(v) {
     set("width", responsive(v.width, size));
     set("maxWidth", responsive(v.maxWidth, size));
     set("minHeight", responsive(v.minHeight, size));
-    set("fontFamily", preset(v.fontFamily));
+    set("fontFamily", dev(preset)(v.fontFamily));
     set("fontSize", responsive(v.fontSize, size));
     set("lineHeight", responsive(v.lineHeight, lineHeight));
     set("letterSpacing", responsive(v.letterSpacing, size));
-    set("fontWeight", oneOf(WEIGHTS)(typeof v.fontWeight === "number" ? String(v.fontWeight) : v.fontWeight));
-    set("fontStyle", oneOf(FONT_STYLES)(v.fontStyle));
-    set("textDecoration", oneOf(DECORATIONS)(v.textDecoration));
-    set("textTransform", oneOf(TRANSFORMS)(v.textTransform));
+    set("fontWeight", dev((x) => oneOf(WEIGHTS)(typeof x === "number" ? String(x) : x))(v.fontWeight));
+    set("fontStyle", dev(oneOf(FONT_STYLES))(v.fontStyle));
+    set("textDecoration", dev(oneOf(DECORATIONS))(v.textDecoration));
+    set("textTransform", dev(oneOf(TRANSFORMS))(v.textTransform));
     set("textAlign", responsive(v.textAlign, oneOf(ALIGNS)));
     set("textShadow", responsive(v.textShadow, textShadow));
     set("writingMode", oneOf(["vertical"])(v.writingMode));
@@ -442,20 +475,20 @@ export function normalizeStyle(v) {
         const bb = typeof v.backdropBlur === "string" && /^([0-9]|[1-3][0-9]|40)(\.\d)?px$/.test(v.backdropBlur.trim()) ? v.backdropBlur.trim() : undefined;
         set("backdropBlur", bb);
     }
-    set("color", group(v.color, { text: color, background: color }));
-    const bw = isObj(v.border) ? box(v.border.width) : undefined, bo = group(v.border, { style: oneOf(BORDER_STYLES), color });
+    set("color", group(v.color, { text: dev(color), background: dev(color) }));
+    const bw = isObj(v.border) ? dev(box)(v.border.width) : undefined, bo = group(v.border, { style: dev(oneOf(BORDER_STYLES)), color: dev(color) });
     set("border", bw !== undefined || bo ? { ...(bw !== undefined && { width: bw }), ...bo } : undefined);
-    set("radius", corners(v.radius));
+    set("radius", dev(corners)(v.radius));
     if (Array.isArray(v.hide)) {
         const h = HIDE.filter((d) => v.hide.includes(d));
         if (h.length)
             out.hide = [...h];
     }
     set("layout", layout(v.layout));
-    set("gradient", normalizeGradient(v.gradient));
-    set("textGradient", normalizeGradient(v.textGradient));
-    set("link", group(v.link, { color, hover: color }));
-    set("shadow", shadow(v.shadow));
+    set("gradient", dev(normalizeGradient)(v.gradient));
+    set("textGradient", dev(normalizeGradient)(v.textGradient));
+    set("link", group(v.link, { color: dev(color), hover: dev(color) }));
+    set("shadow", dev(shadow)(v.shadow));
     set("aspectRatio", oneOf(RATIOS)(v.aspectRatio));
     if (isObj(v.position) && v.position.type === "sticky") {
         const top = size(v.position.top);
@@ -537,35 +570,68 @@ function declarations(style) {
         if (od !== undefined)
             out[d].push(`order:${od}`);
     }
-    if (style.fontFamily)
-        out.base.push(`font-family:var(--ecx-font-family-${style.fontFamily}, inherit)`);
-    if (style.fontWeight)
-        out.base.push(`font-weight:${style.fontWeight}`);
-    if (style.fontStyle)
-        out.base.push(`font-style:${style.fontStyle}`);
-    if (style.textDecoration)
-        out.base.push(`text-decoration:${style.textDecoration}`);
-    if (style.textTransform)
-        out.base.push(`text-transform:${style.textTransform}`);
-    if (style.writingMode)
-        out.base.push("writing-mode:vertical-rl", "text-orientation:mixed");
-    if (style.background?.video)
-        out.base.push("position:relative", "isolation:isolate", "overflow:hidden");
-    if (style.backdropBlur)
-        out.base.push(`backdrop-filter:blur(${style.backdropBlur})`, `-webkit-backdrop-filter:blur(${style.backdropBlur})`);
-    if (style.color?.text)
-        out.base.push(`color:${colorValue(style.color.text)}`);
-    if (style.color?.background)
-        out.base.push(`background:${colorValue(style.color.background)}`);
-    if (style.border?.width || style.border?.style || style.border?.color) {
-        const w = style.border.width;
-        out.base.push(`border:${typeof w === "string" ? spacing(w) : "1px"} ${style.border.style ?? "solid"} ${style.border.color ? colorValue(style.border.color) : "currentColor"}`);
-        if (w && typeof w === "object")
-            out.base.push(`border-width:${SIDES.map((x) => (w[x] ? spacing(w[x]) : "0")).join(" ")}`);
+    for (const d of DEVICES) {
+        const o = out[d], dv = (v) => deviceValue(v, d);
+        const ff = dv(style.fontFamily);
+        if (ff)
+            o.push(`font-family:var(--ecx-font-family-${ff}, inherit)`);
+        const fw = dv(style.fontWeight);
+        if (fw)
+            o.push(`font-weight:${fw}`);
+        const fst = dv(style.fontStyle);
+        if (fst)
+            o.push(`font-style:${fst}`);
+        const td = dv(style.textDecoration);
+        if (td)
+            o.push(`text-decoration:${td}`);
+        const tt = dv(style.textTransform);
+        if (tt)
+            o.push(`text-transform:${tt}`);
+        if (d === "base") {
+            if (style.writingMode)
+                o.push("writing-mode:vertical-rl", "text-orientation:mixed");
+            if (style.background?.video)
+                o.push("position:relative", "isolation:isolate", "overflow:hidden");
+            if (style.backdropBlur)
+                o.push(`backdrop-filter:blur(${style.backdropBlur})`, `-webkit-backdrop-filter:blur(${style.backdropBlur})`);
+        }
+        const ct = dv(style.color?.text);
+        if (ct)
+            o.push(`color:${colorValue(ct)}`);
+        const cb = dv(style.color?.background);
+        if (cb)
+            o.push(`${d === "base" ? "background" : "background-color"}:${colorValue(cb)}`);
+        const bwd = dv(style.border?.width), bst = dv(style.border?.style), bco = dv(style.border?.color);
+        const sides = (w) => SIDES.map((x) => (w[x] ? spacing(w[x]) : "0")).join(" ");
+        if (d === "base") {
+            if (bwd || bst || bco) {
+                o.push(`border:${typeof bwd === "string" ? spacing(bwd) : "1px"} ${bst ?? "solid"} ${bco ? colorValue(bco) : "currentColor"}`);
+                if (bwd && typeof bwd === "object")
+                    o.push(`border-width:${sides(bwd)}`);
+            }
+        }
+        else {
+            if (bwd)
+                o.push(`border-width:${typeof bwd === "string" ? spacing(bwd) : sides(bwd)}`);
+            if (bst)
+                o.push(`border-style:${bst}`);
+            if (bco)
+                o.push(`border-color:${colorValue(bco)}`);
+            if (bwd && !bst && !effectiveValue(style.border?.style, d))
+                o.push("border-style:solid");
+        }
+        const r = dv(style.radius);
+        if (r) {
+            if (typeof r === "string")
+                o.push(`border-radius:${spacing(r)}`);
+            else if (d === "base")
+                o.push(`border-radius:${CORNERS.map((x) => (r[x] ? spacing(r[x]) : "0")).join(" ")}`);
+            else
+                for (const x of CORNERS)
+                    if (r[x])
+                        o.push(`border-${x.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}-radius:${spacing(r[x])}`);
+        }
     }
-    const r = style.radius;
-    if (r)
-        out.base.push(`border-radius:${typeof r === "string" ? spacing(r) : CORNERS.map((x) => (r[x] ? spacing(r[x]) : "0")).join(" ")}`);
     // 1.15: bố cục, nền chuyển màu, bóng, tỉ lệ, ghim
     const l = style.layout;
     if (l?.type === "flex") {
@@ -596,12 +662,15 @@ function declarations(style) {
         if (c)
             out[d].push(`grid-template-columns:repeat(${c},minmax(0,1fr))`);
     }
-    if (style.gradient)
-        out.base.push(`background:${gradientValue(style.gradient)}`);
-    if (style.textGradient)
-        out.base.push(`background:${gradientValue(style.textGradient)}`, "-webkit-background-clip:text", "background-clip:text", "-webkit-text-fill-color:transparent");
-    if (style.shadow)
-        out.base.push(`box-shadow:${shadowValue(style.shadow)}`);
+    for (const d of DEVICES) {
+        const gr = deviceValue(style.gradient, d), tg = deviceValue(style.textGradient, d), sw = deviceValue(style.shadow, d);
+        if (gr)
+            out[d].push(`${d === "base" ? "background" : "background-image"}:${gradientValue(gr)}`);
+        if (tg)
+            out[d].push(`${d === "base" ? "background" : "background-image"}:${gradientValue(tg)}`, "-webkit-background-clip:text", "background-clip:text", "-webkit-text-fill-color:transparent");
+        if (sw)
+            out[d].push(`box-shadow:${shadowValue(sw)}`);
+    }
     if (style.aspectRatio)
         out.base.push(`aspect-ratio:${style.aspectRatio}`, "object-fit:cover");
     // Định vị tuỳ ý (không dùng chung với ghim khi cuộn): kiểu + khoảng lệch theo khổ (khổ nhỏ kế thừa khổ lớn)
@@ -647,7 +716,7 @@ function declarations(style) {
                 out[d].push(`background-color:${colorValue(dc)}`);
             const img = fx ? undefined : bg.image?.[d];
             if (img)
-                out[d].push(`background-image:${style.gradient ? `${gradientValue(style.gradient)},` : ""}url("${d === "base" && !fx ? bgImageSet(bg.imageSet, img).base : img}")`);
+                out[d].push(`background-image:${effectiveValue(style.gradient, d) ? `${gradientValue(effectiveValue(style.gradient, d))},` : ""}url("${d === "base" && !fx ? bgImageSet(bg.imageSet, img).base : img}")`);
             const sz = bg.size?.[d];
             if (sz && !fx)
                 out[d].push(`background-size:${sz}`);
@@ -688,20 +757,23 @@ const SHADOWS = {
 const shadowValue = (v) => (v === "none" ? "none" : `var(--ecx-shadow-${v}${SHADOWS[v] ? `, ${SHADOWS[v]}` : ""})`);
 const gradientValue = (v) => (PRESET.test(v) ? `var(--ecx-gradient-${v})` : v);
 /** Khai báo khi rê chuột. */
-function hoverDeclarations(h, strong) {
+function hoverDeclarations(h, strong, d = "base") {
     const imp = strong ? "!important" : "";
     const out = [];
     // strong (kiểu của từng khối / phần): !important — nút có màu nền-chữ nội tuyến (style="color:…") sẽ thắng luật :hover nếu không ép. Global Styles giữ độ ưu tiên thấp
-    if (h.color?.text)
-        out.push(`color:${colorValue(h.color.text)}${imp}`);
-    if (h.color?.background)
-        out.push(`background:${colorValue(h.color.background)}${imp}`);
-    if (h.border?.color)
-        out.push(`border-color:${colorValue(h.border.color)}${imp}`);
-    if (h.shadow)
-        out.push(`box-shadow:${shadowValue(h.shadow)}`);
-    if (h.lift)
+    const ct = deviceValue(h.color?.text, d), cb = deviceValue(h.color?.background, d), bc = deviceValue(h.border?.color, d), sh = deviceValue(h.shadow, d), lift = deviceValue(h.lift, d);
+    if (ct)
+        out.push(`color:${colorValue(ct)}${imp}`);
+    if (cb)
+        out.push(`background:${colorValue(cb)}${imp}`);
+    if (bc)
+        out.push(`border-color:${colorValue(bc)}${imp}`);
+    if (sh)
+        out.push(`box-shadow:${shadowValue(sh)}`);
+    if (lift === true)
         out.push("transform:translateY(-2px)");
+    else if (lift === false && d !== "base")
+        out.push("transform:none");
     return out;
 }
 /** Độ dài / preset khoảng cách hợp lệ → giá trị CSS (preset thành biến); không hợp lệ → undefined. Dùng cho thuộc tính khối như chiều cao khoảng trống. */
@@ -811,7 +883,7 @@ export function ruleCss(selector, style, strongHover = false) {
     const bgs = style.background;
     if (bgs?.image?.base && bgs.imageSet && !hasBgFx(bgs))
         for (const r of bgImageSet(bgs.imageSet, bgs.image.base).rules)
-            css += `@media ${r.query}{${sel}{background-image:${style.gradient ? `${gradientValue(style.gradient)},` : ""}url("${r.url}")}}`; // sau quy tắc nền, trước tablet / mobile để ảnh riêng theo khổ vẫn thắng
+            css += `@media ${r.query}{${sel}{background-image:${deviceValue(style.gradient, "base") ? `${gradientValue(deviceValue(style.gradient, "base"))},` : ""}url("${r.url}")}}`; // sau quy tắc nền, trước tablet / mobile để ảnh riêng theo khổ vẫn thắng
     if (d.tablet.length)
         css += `@media (max-width:${BREAKPOINTS.tablet}px){${sel}{${d.tablet.join(";")}}}`;
     if (d.mobile.length)
@@ -820,15 +892,19 @@ export function ruleCss(selector, style, strongHover = false) {
         const q = h === "desktop" ? `(min-width:${BREAKPOINTS.tablet + 1}px)` : h === "tablet" ? `(min-width:${BREAKPOINTS.mobile + 1}px) and (max-width:${BREAKPOINTS.tablet}px)` : `(max-width:${BREAKPOINTS.mobile}px)`;
         css += `@media ${q}{${sel}{display:none!important}}`;
     }
-    if (style.hover) {
-        const hv = hoverDeclarations(style.hover, strongHover);
-        if (hv.length)
-            css += `${each(":hover")}{${hv.join(";")}}`;
+    const at = (d, rules) => (d === "base" ? rules : `@media (max-width:${BREAKPOINTS[d]}px){${rules}}`);
+    for (const d of DEVICES) {
+        if (style.hover) {
+            const hv = hoverDeclarations(style.hover, strongHover, d);
+            if (hv.length)
+                css += at(d, `${each(":hover")}{${hv.join(";")}}`);
+        }
+        const lc = deviceValue(style.link?.color, d), lh = deviceValue(style.link?.hover, d);
+        if (lc)
+            css += at(d, `${each(" a")}{color:${colorValue(lc)}}`);
+        if (lh)
+            css += at(d, `${each(" a:hover")}{color:${colorValue(lh)}}`);
     }
-    if (style.link?.color)
-        css += `${each(" a")}{color:${colorValue(style.link.color)}}`;
-    if (style.link?.hover)
-        css += `${each(" a:hover")}{color:${colorValue(style.link.hover)}}`;
     // Lớp phủ ảnh nền: ::before nằm giữa nền và nội dung (z-index -1 trong ngữ cảnh isolation của khối)
     const bgo = style.background;
     const fxOn = hasBgFx(bgo);
