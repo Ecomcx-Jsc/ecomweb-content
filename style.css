@@ -59,7 +59,7 @@
     --ecx-input-height: 2.75rem;
     --ecx-input-padding: .625rem .875rem;
     --ecx-input-radius: 10px;
-    --ecx-input-border: var(--ecx-color-border);
+    --ecx-input-border: color-mix(in srgb, currentColor 55%, transparent); /* >=3:1 (WCAG 1.4.11) */
     --ecx-focus-ring: 2px solid var(--ecx-color-link);
     --ecx-focus-offset: 2px;
     /* Chuyển động */
@@ -894,5 +894,9 @@
 
   /* Ảnh trong dòng chữ (inlineImage): cao bằng chữ, căn giữa theo dòng; width / height / radius / valign đặt inline từ thuộc tính */
   :where(.ecx-inline-image) { display: inline-block; height: 1.2em; width: auto; max-width: 100%; vertical-align: middle; margin: 0 .15em; }
+
+  /* WCAG 2.4.7: nút lightbox (client đặt inline all:unset nên cần !important) và khung nhúng (iframe bản đồ / video) có viền focus nhìn thấy */
+  .ecx-lightbox-trigger:focus-visible { outline: var(--ecx-focus-ring, 2px solid currentColor) !important; outline-offset: var(--ecx-focus-offset, 2px) !important; }
+  :where(.ecx-content) :where(iframe:focus-visible, video:focus-visible, [tabindex]:focus-visible) { outline: var(--ecx-focus-ring); outline-offset: var(--ecx-focus-offset); }
 
 }
