@@ -5,8 +5,18 @@
  */
 export type AttrType = "string" | "number" | "integer" | "boolean" | "url" | "json";
 
+/** Vai trò của dữ liệu với AI (plan 64 · 1a; khớp AiRole của SDK C#). text/label: dịch · url: giữ (link nội bộ đổi theo bản dịch) · media: giữ file, dịch alt · code/config: giữ · secret: không bao giờ đưa AI. */
+export type AiRole = "text" | "label" | "url" | "media" | "code" | "config" | "secret";
+export const AI_ROLES: readonly AiRole[] = ["text", "label", "url", "media", "code", "config", "secret"];
+
 export interface AttrSpec {
   type: AttrType;
+  /** Vai trò với AI. Bắt buộc với chuỗi / url không có `enum` (test duyệt toàn schema); enum / số / luận lý tự là config. */
+  role?: AiRole;
+  /** Thuộc tính json là mảng / object các object: mô tả từng trường của phần tử (đi vào từng phần tử khi tìm chuỗi cần dịch). */
+  fields?: Record<string, AttrSpec>;
+  /** Thuộc tính json là mảng chuỗi: vai trò của mỗi phần tử. */
+  itemRole?: AiRole;
   /** Giá trị khi không có — trình soạn và website dùng chung. */
   default?: unknown;
   /** Chỉ nhận các giá trị này. */
@@ -303,6 +313,89 @@ export const CORE_MARKS: Record<string, NodeSpec> = {
   textStyle: { attrs: { color: s(), size: s({ enum: Object.keys(TEXT_SIZES) }), transform: s({ enum: [...TEXT_TRANSFORMS] }) } },
   link: { attrs: { href: url(), target: s(), rel: s() } },
 };
+
+const ROLE_CODE: Record<string, AiRole> = { t: "text", l: "label", u: "url", m: "media", c: "code", g: "config", s: "secret" };
+/** Vai trò từng thuộc tính chuỗi / url (không enum). Dạng "thuộc-tính:mã" — t text, l label, u url, m media, c code, g config, s secret. */
+const ROLES: Record<string, string> = {
+  paragraph: "icon:g iconTitle:l",
+  heading: "id:g icon:g iconTitle:l tocTitle:l href:u linkRel:g typedWords:l",
+  blockquote: "citation:t", codeBlock: "language:g",
+  inlineImage: "src:m alt:t width:g height:g radius:g href:u",
+  image: "src:m alt:t title:l srcset:m webpSrcset:m size:g caption:t href:u",
+  gallery: "caption:t",
+  video: "src:m name:g mime:g caption:t poster:m", audio: "src:m name:g mime:g caption:t", file: "src:m name:g mime:g caption:t",
+  table: "caption:t",
+  column: "href:u linkLabel:l",
+  group: "collapseHeight:g moreText:l lessText:l href:u linkLabel:l contentWidth:g background:g textColor:g",
+  button: "text:l href:u target:g rel:g tooltip:l icon:g ariaLabel:l",
+  embed: "url:u caption:t",
+  spacer: "height:g lineColor:g",
+  cover: "src:m alt:t overlay:g minHeight:g focal:g videoSrc:m",
+  popup: "triggerText:l triggerImage:m popupId:g label:l",
+  details: "summary:l",
+  tab: "title:l icon:g subtitle:l",
+  carousel: "gap:g minHeight:g",
+  shortcode: "name:g",
+  countdown: "target:g label:l expiredText:t redirectUrl:u postText:l daysLabel:l hoursLabel:l minutesLabel:l secondsLabel:l",
+  customHtml: "html:c",
+  tableOfContents: "title:l",
+  navigation: "location:g",
+  search: "placeholder:l buttonText:l postType:g scopes:l",
+  copyright: "text:t",
+  postExcerpt: "moreText:l", featuredImage: "size:g", testimonials: "gap:g",
+  postTerms: "taxonomy:g separator:g",
+  postTemplate: "gap:g",
+  breadcrumbs: "separator:g",
+  icon: "tooltip:l name:g label:l href:u",
+  loginout: "loginText:l logoutText:l",
+  comments: "title:l",
+  readMore: "text:l",
+  termList: "taxonomy:g",
+  query: "postType:g category:g tag:g taxonomy:g term:g search:g exclude:g orderByMeta:g include:g terms:g metaKey:g metaValue:g metaValue2:g after:g before:g",
+  queryFilter: "taxonomy:g rangeParam:g rangeLabel:l allLabel:l sortOptions:l placeholder:l submitText:l action:u",
+  templatePart: "slug:g",
+  form: "formId:g submitText:l successMessage:t notifyEmail:s notifyCc:s emailSubject:l redirect:u",
+  formField: "name:g label:l placeholder:l help:t showIf:g",
+  iconBox: "icon:g title:l text:t href:u number:g buttonText:l src:m alt:t srcset:m webpSrcset:m",
+  imageOverlay: "src:m alt:t srcset:m webpSrcset:m title:l subtitle:l href:u overlayColor:g",
+  imageBox: "src:m alt:t srcset:m webpSrcset:m title:l text:t href:u",
+  iconList: "icon:g",
+  map: "address:g title:l",
+  lottie: "src:m poster:m label:l",
+  counter: "prefix:l suffix:l title:l",
+  testimonial: "mediaIcon:g quote:t name:g role:l src:m alt:t",
+  progressBar: "label:l prefix:l suffix:l ariaLabel:l",
+  // dấu (marks)
+  footnote: "note:t", highlight: "color:g", textStyle: "color:g", link: "href:u target:g rel:g",
+};
+/** Phần tử của thuộc tính json dạng mảng object, và mảng chuỗi. */
+const JSON_ITEMS: Record<string, Record<string, Record<string, AttrSpec>>> = {
+  gallery: { images: { src: { type: "url", role: "media" }, full: { type: "url", role: "media" }, thumb: { type: "url", role: "media" }, alt: { type: "string", role: "text" }, caption: { type: "string", role: "text" }, href: { type: "url", role: "url" }, mediaId: { type: "json", role: "config" } } },
+  socialLinks: { links: { service: { type: "string", role: "config" }, url: { type: "url", role: "url" }, label: { type: "string", role: "label" } } },
+  iconList: { items: { text: { type: "string", role: "label" }, href: { type: "url", role: "url" }, icon: { type: "string", role: "config" } } },
+};
+const JSON_STRINGS: Record<string, Record<string, AiRole>> = { formField: { options: "label" } };
+
+function declareRoles(specs: Record<string, NodeSpec>): void {
+  for (const [name, node] of Object.entries(specs)) {
+    if (!node.attrs) continue;
+    const table = Object.fromEntries((ROLES[name] ?? "").split(" ").filter(Boolean).map((p) => p.split(":") as [string, string]));
+    for (const [attr, spec] of Object.entries(node.attrs)) {
+      let role: AiRole | undefined = table[attr] ? ROLE_CODE[table[attr]] : undefined;
+      const next: AttrSpec = { ...spec };
+      if (spec.type === "json") {
+        if (JSON_ITEMS[name]?.[attr]) next.fields = JSON_ITEMS[name][attr];
+        else if (JSON_STRINGS[name]?.[attr]) next.itemRole = JSON_STRINGS[name][attr];
+        else role ??= "config";
+      } else if (spec.type !== "string" && spec.type !== "url") role ??= "config";
+      else if (spec.enum) role ??= "config";
+      if (role) next.role = role;
+      node.attrs[attr] = next;
+    }
+  }
+}
+declareRoles(CORE_NODES);
+declareRoles(CORE_MARKS);
 
 /** Ép giá trị theo mô tả. Trả về undefined = bỏ thuộc tính (dùng mặc định). */
 export function coerceAttr(spec: AttrSpec, value: unknown): unknown {
