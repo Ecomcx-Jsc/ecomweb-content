@@ -31,7 +31,7 @@ export const CORE_NODES = {
     bulletList: {},
     orderedList: { attrs: { start: i({ min: 0, default: 1 }), reversed: b({ default: false }) } },
     listItem: {},
-    blockquote: { attrs: { citation: s() } },
+    blockquote: { attrs: { citation: s(), align: s({ enum: ["left", "right", "wide", "full"] }) } },
     codeBlock: { attrs: { language: s() } },
     hardBreak: {},
     // inlineImage (1.30): ảnh nằm trong dòng chữ của tiêu đề / đoạn (logo giữa câu, biểu tượng cạnh từ). width / height theo em hoặc px (vd "1.2em", "24px"),

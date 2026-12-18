@@ -362,6 +362,10 @@
   :where(.ecx-is-rounded img, img.ecx-is-rounded) { border-radius: var(--ecx-radius-xl); }
   :where(.ecx-is-circle img, img.ecx-is-circle) { border-radius: 50%; aspect-ratio: 1; object-fit: cover; }
   :where(blockquote.ecx-is-plain) { border: 0; padding-left: 0; font-style: normal; }
+  /* Trích nổi bật (như core/pullquote của WP): chữ lớn, căn giữa, viền trên / dưới theo màu chủ đạo */
+  :where(blockquote.ecx-is-pullquote) { border: 0; border-top: 4px solid var(--ecx-color-link, var(--ecx-color-primary, currentColor)); border-bottom: 4px solid var(--ecx-color-link, var(--ecx-color-primary, currentColor)); padding: 1.5em 1em; text-align: center; color: var(--ecx-color-text); font-size: 1.5em; line-height: 1.4; }
+  :where(blockquote.ecx-is-pullquote) > :where(p) { margin: 0; }
+  :where(blockquote.ecx-is-pullquote) > :where(cite) { display: block; margin-top: 1em; font-size: .6em; font-style: normal; color: var(--ecx-color-muted); }
   :where(hr.ecx-is-dots) { border: 0; text-align: center; overflow: visible; }
   :where(hr.ecx-is-dots)::before { content: "· · ·"; letter-spacing: 1em; font-size: 1.25em; color: var(--ecx-color-muted); }
   :where(hr.ecx-is-wide) { border-top-width: 3px; }

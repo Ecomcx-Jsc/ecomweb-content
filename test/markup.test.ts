@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { blockCitation, blockShell, buttonIcon, buttonWrapShell, coverParts, linkRel } from "../src/index.js";
+import { blockCitation, blockShell, buttonIcon, buttonWrapShell, coverParts, linkRel, widthClass, CORE_BLOCK_STYLES } from "../src/index.js";
 
 test("paragraph: căn trái không in style, căn khác thì có", () => {
   assert.equal(blockShell("paragraph", { textAlign: "left" })!.style, undefined);
@@ -86,4 +86,11 @@ test("button icon fx: nút cũ không đổi; thuộc tính mới → class + bi
   assert.match(s.className!, /ecx-ifx-r90 ecx-ifx-flip ecx-ifx-h-bounce ecx-ifx-l-pulse ecx-ifx-gap$/);
   assert.equal(s.style!["--ecx-ifx-gap"], "32px");
   assert.equal(blockShell("button", { text: "x", iconRotate: "90", iconGap: 4 })!.className, blockShell("button", { text: "x" })!.className);
+});
+test("trích nổi bật: kiểu khối có sẵn; căn rộng / trái / phải ra class", () => {
+  assert.ok(CORE_BLOCK_STYLES.blockquote.includes("pullquote"));
+  assert.equal(widthClass("blockquote", { align: "wide" }), "ecx-align-wide alignwide");
+  assert.equal(widthClass("blockquote", { align: "left" }), "ecx-align-left alignleft");
+  assert.equal(widthClass("blockquote", { align: "right" }), "ecx-align-right alignright");
+  assert.equal(widthClass("paragraph", { align: "left" }), undefined);
 });

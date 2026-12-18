@@ -1000,7 +1000,7 @@ export function normalizeClassName(v) {
 export const CORE_BLOCK_STYLES = {
     table: ["stripes"],
     image: ["rounded", "circle"],
-    blockquote: ["plain"],
+    blockquote: ["plain", "pullquote"],
     button: ["pill"],
     group: ["card"],
 };

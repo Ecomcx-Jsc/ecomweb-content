@@ -141,6 +141,8 @@ const buttonVariant = (a) => (a.variant === "secondary" || a.variant === "outlin
  */
 export function widthClass(type, attrs) {
     const a = attrs?.align;
+    if (type === "blockquote" && (a === "left" || a === "right"))
+        return `ecx-align-${a} align${a}`;
     return (a === "wide" || a === "full") && type !== "image" && WIDE_BLOCKS.includes(type) ? `ecx-align-${a} align${a}` : undefined;
 }
 /** Điểm lấy nét "x% y%" (0–100) của ảnh bìa (1.24, attrs.focal); sai → undefined (giữa). */

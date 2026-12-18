@@ -885,7 +885,7 @@ export function normalizeClassName(v: unknown): string | undefined {
 export const CORE_BLOCK_STYLES: Record<string, string[]> = {
   table: ["stripes"],
   image: ["rounded", "circle"],
-  blockquote: ["plain"],
+  blockquote: ["plain", "pullquote"],
   button: ["pill"],
   group: ["card"],
 };

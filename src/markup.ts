@@ -156,6 +156,7 @@ const buttonVariant = (a: Attrs) => (a.variant === "secondary" || a.variant === 
  */
 export function widthClass(type: string, attrs?: Attrs): string | undefined {
   const a = attrs?.align;
+  if (type === "blockquote" && (a === "left" || a === "right")) return `ecx-align-${a} align${a}`;
   return (a === "wide" || a === "full") && type !== "image" && WIDE_BLOCKS.includes(type) ? `ecx-align-${a} align${a}` : undefined;
 }
 
