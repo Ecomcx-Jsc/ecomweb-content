@@ -221,7 +221,7 @@ export const CORE_NODES = {
             verticalAlign: s({ enum: ["top", "center", "bottom"], default: "top" }), fullHeight: b(),
         } },
     // Ảnh phủ chữ: ratio = tỉ lệ khung; overlayOpacity = độ đậm lớp màu khi rê (0–100), restOpacity = khi chưa rê; subtitleMode: hiện khi rê / luôn hiện; frameInset = khoảng viền khung trắng (px)
-    imageOverlay: { attrs: { align: wide, src: url(), mediaId: { type: "json" }, alt: s(), srcset: s(), webpSrcset: s(), width: n({ min: 1 }), height: n({ min: 1 }), title: s(), subtitle: s(), href: url(), linkTarget: s({ enum: ["_self", "_blank"] }), level: i({ min: 2, max: 6, default: 3 }),
+    imageOverlay: { attrs: { align: wide, src: url(), mediaId: { type: "json" }, alt: s(), srcset: s(), webpSrcset: s(), width: n({ min: 1, max: 10000 }), height: n({ min: 1, max: 10000 }), title: s(), subtitle: s(), href: url(), linkTarget: s({ enum: ["_self", "_blank"] }), level: i({ min: 2, max: 6, default: 3 }),
             ratio: s({ enum: ["auto", "1/1", "4/3", "3/2", "16/9", "3/4", "2/3"], default: "4/3" }), hAlign: s({ enum: ["left", "center", "right"], default: "center" }), vAlign: s({ enum: ["top", "center", "bottom"], default: "center" }),
             imageEffect: s({ enum: ["none", "zoom", "grayscale", "blur", "slide"], default: "zoom" }), overlayColor: s(), overlayOpacity: i({ min: 0, max: 100, default: 60 }), restOpacity: i({ min: 0, max: 100, default: 0 }),
             subtitleMode: s({ enum: ["hover", "always"], default: "hover" }), frame: b({ default: true }), frameInset: i({ min: 0, max: 40, default: 10 }), divider: b({ default: false }) } },
@@ -237,7 +237,7 @@ export const CORE_NODES = {
             trigger: s({ enum: ["auto", "hover", "click", "scroll"], default: "auto" }), height: i({ min: 40, max: 1200 }), maxWidth: i({ min: 40, max: 2000 }), align: s({ enum: ["left", "center", "right"], default: "center" }) } },
     counter: {
         attrs: {
-            start: n({ default: 0 }), end: n({ default: 100 }), prefix: s(), suffix: s(), title: s(), duration: i({ min: 0, max: 10000, default: 2000 }),
+            start: n({ min: -1000000000, max: 1000000000, default: 0 }), end: n({ min: -1000000000, max: 1000000000, default: 100 }), prefix: s(), suffix: s(), title: s(), duration: i({ min: 0, max: 10000, default: 2000 }),
             separator: s({ enum: ["none", ",", ".", "space"], default: "none" }), textAlign: align,
             // 1.28: số chữ thập phân tự đặt (không đặt = theo số đầu / cuối), thẻ HTML của tiêu đề
             decimals: i({ min: 0, max: 3 }), titleTag: s({ enum: ["p", "div", "h2", "h3", "h4", "h5", "h6"], default: "p" }),

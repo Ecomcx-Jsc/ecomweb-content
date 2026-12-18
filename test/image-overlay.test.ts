@@ -29,3 +29,12 @@ test("ảnh phủ chữ: thuộc tính được kẹp theo schema", () => {
   const a = normalizeAttrs({ overlayOpacity: 999, frameInset: -3, ratio: "bad", subtitleMode: "always" }, CORE_NODES.imageOverlay.attrs)!;
   assert.equal(a.overlayOpacity, 100); assert.equal(a.frameInset, 0); assert.equal(a.ratio, undefined); assert.equal(a.subtitleMode, "always");
 });
+
+test("schema: imageOverlay width/height và counter start/end có biên min/max", () => {
+  const o = normalizeAttrs({ width: 999999, height: 0 }, CORE_NODES.imageOverlay.attrs)!;
+  assert.equal(o.width, 10000); assert.equal(o.height, 1);
+  const c = normalizeAttrs({ start: -9e12, end: 9e12 }, CORE_NODES.counter.attrs)!;
+  assert.equal(c.start, -1000000000); assert.equal(c.end, 1000000000);
+  for (const k of ["width", "height"]) { assert.equal(CORE_NODES.imageOverlay.attrs![k].min, 1); assert.equal(CORE_NODES.imageOverlay.attrs![k].max, 10000); }
+  for (const k of ["start", "end"]) assert.ok(CORE_NODES.counter.attrs![k].min !== undefined && CORE_NODES.counter.attrs![k].max !== undefined);
+});
