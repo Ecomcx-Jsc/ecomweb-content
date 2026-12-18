@@ -356,7 +356,7 @@ const RAW_CORE_CONTROLS = [
     // Mục lục: khung, tiêu đề, liên kết (thường / rê chuột)
     defineBlockControls({ id: "core/toc-parts", partsOnly: true, blocks: ["tableOfContents"], attributes: {}, parts: {
             box: { label: "%part.box%", selector: W, props: BOX },
-            title: { label: "%part.title%", selector: `${W} .ecx-toc-title`, props: TEXT },
+            title: { label: "%part.title%", selector: `${W} .ecx-contents-title`, props: TEXT },
             link: { label: "%part.link%", selector: `${W} a`, props: ["typography", "color"], hover: "self" },
         } }),
     // Tìm kiếm: ô nhập, nhãn, nút (thường / rê chuột), màu chữ gợi ý, rộng tối đa

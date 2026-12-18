@@ -64,3 +64,8 @@ test("style.css: nhịp giữa khối cấp trên cùng (flow) — đứng trư�
   assert.ok(css.includes(":where(.ecx-content) > :where(:first-child) { margin-block-start: 0; }"));
   assert.ok(flow < css.indexOf(":where(.ecx-content) :where(figure)"), "flow phải đứng trước quy tắc figure để figure giữ lề riêng");
 });
+
+test("khối Mục lục dùng lớp .ecx-contents*, không trùng .ecx-toc của plugin SEO", () => {
+  assert.ok(css.includes(".ecx-contents"));
+  assert.ok(!/\.ecx-toc/.test(css));
+});
