@@ -163,7 +163,7 @@
   :where(.ecx-content) :where(.ecx-table.is-sticky-head) :where(thead th) { position: sticky; background: var(--ecx-color-surface); }
   :where(.ecx-content) :where(table caption) { caption-side: bottom; padding: .6em .75em; font-size: .9em; opacity: .75; text-align: start; }
   :where(.ecx-content) :where(th, td):where(:first-child) { left: 0; z-index: 1; background-clip: padding-box; }
-  :where(.ecx-content) :where(td):where(:first-child) { background-color: var(--ecx-color-bg, Canvas); }
+  :where(.ecx-content) :where(td):where(:first-child) { background-color: var(--ecx-color-background, var(--ecx-color-bg, Canvas)); }
 
   :where(.ecx-content) :where(.ecx-youtube) { position: relative; aspect-ratio: 16 / 9; margin: var(--ecx-flow) 0; }
   :where(.ecx-content) :where(.ecx-youtube iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: var(--ecx-radius-md); }
@@ -773,8 +773,8 @@
   /* Nhóm / bìa tràn rộng nhưng chữ bên trong giữ bề rộng cột chữ */
   :where(.ecx-group.ecx-is-constrained) > :where(*) { box-sizing: border-box; width: 100%; max-width: var(--ecx-group-width, var(--ecx-content-width, 760px)); margin-left: auto !important; margin-right: auto !important; }
   :where(.ecx-cover.ecx-is-constrained) > :where(.ecx-cover-inner) { max-width: var(--ecx-content-width, 760px); }
-  /* Khối Rộng/Toàn trang nằm TRONG nhóm / cột / bìa: chỉ rộng bằng khung chứa nó (như WP) — không thể rộng bằng màn hình mà không tràn ngang hoặc lệch trái */
-  :where(.ecx-content) :where(.ecx-group, .ecx-columns, .ecx-cover, li) :where(.ecx-align-wide, .ecx-align-full) { --_w: 100%; max-width: none; margin-left: 0 !important; margin-right: 0 !important; }
+  /* Khối Rộng/Toàn trang nằm TRONG nhóm / cột / bìa: chỉ rộng bằng khung chứa nó (như WP) — không thể rộng bằng màn hình mà không tràn ngang hoặc lệch trái. Nhóm khung đọc (.ecx-is-reading, cột chữ của bài) KHÔNG kẹp: khối Rộng/Toàn trang vẫn tràn ra khỏi cột đọc */
+  :where(.ecx-content) :where(.ecx-group:not(.ecx-is-reading), .ecx-columns, .ecx-cover, li) :where(.ecx-align-wide, .ecx-align-full) { --_w: 100%; max-width: none; margin-left: 0 !important; margin-right: 0 !important; }
   /* 1.27 Lưới có số cột riêng cho tablet / điện thoại */
   :where(.ecx-post-template.is-grid.is-responsive) { --_per: var(--per, 3); display: grid; grid-template-columns: repeat(var(--_per), minmax(0, 1fr)); gap: var(--gap, 1.5rem); }
   @media (max-width: 1024px) { :where(.ecx-post-template.is-grid.is-responsive) { --_per: var(--per-tablet, 3); } }
