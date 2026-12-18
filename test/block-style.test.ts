@@ -96,3 +96,12 @@ test("style: hàng bảng — padding chuyển xuống các ô (trên/dưới m�
   assert.ok(css.includes(".r>:is(td,th):where(:last-child){padding-right:10px}"), css);
   assert.match(css, /@media \(max-width:640px\)\{\.r>:is\(td,th\)\{padding-top:4px;padding-bottom:4px\}/);
 });
+
+test("style: nền hex mà không khai chữ → tự đặt màu chữ đọc được; có khai chữ hoặc nền không phải hex → giữ nguyên", () => {
+  const css = (color: object) => JSON.stringify(styleCss({ color } as never));
+  assert.match(css({ background: "#f3f4f6" }), /color:#0f1e29/);
+  assert.match(css({ background: "#1d4ed8" }), /color:#fff/);
+  assert.match(css({ background: "#333" }), /color:#fff/);
+  assert.doesNotMatch(css({ background: "#f3f4f6", text: "primary" }), /#0f1e29/);
+  assert.doesNotMatch(css({ background: "primary" }), /color:#(fff|0f1e29)/);
+});

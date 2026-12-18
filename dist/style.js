@@ -518,6 +518,16 @@ export function normalizeStyle(v) {
 const lit = (v) => v === "auto" || v === "0" || LENGTH.test(v);
 const spacing = (v) => (lit(v) ? v : `var(--ecx-spacing-${v})`);
 const fontSize = (v) => (lit(v) ? v : `var(--ecx-font-size-${v})`);
+/** Màu chữ đọc được (≥4,5:1) trên nền hex; nền không phải hex → undefined. Trắng hoặc #0f1e29 (như primary-fg của core). */
+function readableOn(bg) {
+    const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(bg.trim());
+    if (!m)
+        return undefined;
+    const h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
+    const lin = (i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const L = 0.2126 * lin(0) + 0.7152 * lin(2) + 0.0722 * lin(4), dark = 0.0129; // độ chói của #0f1e29
+    return (L + 0.05) / (dark + 0.05) >= 1.05 / (L + 0.05) ? "#0f1e29" : "#fff";
+}
 const colorValue = (v) => {
     if (COLOR.test(v))
         return v;
@@ -530,7 +540,7 @@ function boxDecl(prop, v) {
     return SIDES.filter((s) => v[s] !== undefined).map((s) => `${prop}-${s}:${spacing(v[s])}`);
 }
 /** Khai báo CSS cho từng khổ màn hình. */
-function declarations(style) {
+function declarations(style, autoText = false) {
     const out = { base: [], tablet: [], mobile: [] };
     for (const d of DEVICES) {
         const p = style.padding?.[d];
@@ -599,6 +609,11 @@ function declarations(style) {
         if (ct)
             o.push(`color:${colorValue(ct)}`);
         const cb = dv(style.color?.background);
+        if (autoText && !ct && cb) {
+            const fg = readableOn(cb);
+            if (fg)
+                o.push(`color:${fg}`);
+        } // nền hex mà không khai chữ: tự chọn chữ đọc được (bộ màu tối đặt chữ sáng)
         if (cb)
             o.push(`${d === "base" ? "background" : "background-color"}:${colorValue(cb)}`);
         const bwd = dv(style.border?.width), bst = dv(style.border?.style), bco = dv(style.border?.color);
@@ -875,7 +890,7 @@ export function styleCss(style, cls = styleClass(style)) {
 export function ruleCss(selector, style, strongHover = false) {
     const sel = selector;
     const each = (suffix) => sel.split(",").map((x) => `${x.trim()}${suffix}`).join(",");
-    const d = declarations(style);
+    const d = declarations(style, strongHover);
     let css = d.base.length ? `${sel}{${d.base.join(";")}}` : "";
     // Khối absolute: khối cha trực tiếp thành điểm neo (position:relative) trừ khi cha tự định vị bằng quy tắc mạnh hơn (độ ưu tiên 0)
     if (style.place?.type === "absolute" && !style.position)
