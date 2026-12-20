@@ -4,8 +4,17 @@
  * `null` và "không có" là một: thuộc tính null không được lưu.
  */
 export type AttrType = "string" | "number" | "integer" | "boolean" | "url" | "json";
+/** Vai trò của dữ liệu với AI (plan 64 · 1a; khớp AiRole của SDK C#). text/label: dịch · url: giữ (link nội bộ đổi theo bản dịch) · media: giữ file, dịch alt · code/config: giữ · secret: không bao giờ đưa AI. */
+export type AiRole = "text" | "label" | "url" | "media" | "code" | "config" | "secret";
+export declare const AI_ROLES: readonly AiRole[];
 export interface AttrSpec {
     type: AttrType;
+    /** Vai trò với AI. Bắt buộc với chuỗi / url không có `enum` (test duyệt toàn schema); enum / số / luận lý tự là config. */
+    role?: AiRole;
+    /** Thuộc tính json là mảng / object các object: mô tả từng trường của phần tử (đi vào từng phần tử khi tìm chuỗi cần dịch). */
+    fields?: Record<string, AttrSpec>;
+    /** Thuộc tính json là mảng chuỗi: vai trò của mỗi phần tử. */
+    itemRole?: AiRole;
     /** Giá trị khi không có — trình soạn và website dùng chung. */
     default?: unknown;
     /** Chỉ nhận các giá trị này. */
