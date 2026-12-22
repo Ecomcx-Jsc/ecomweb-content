@@ -77,8 +77,24 @@ export interface BlockStyle {
   audience?: "guest" | "user";
   /** 1.30: CSS riêng của khối (viết với `selector`, lọc an toàn khi sinh CSS) — xem custom-css.ts. */
   customCss?: string;
+  /** Thuộc tính CSS bị theme ép (`!important`, `#id`…): kiểu của khối (cả các phần) ở đúng thuộc tính này được sinh mạnh hơn theme. */
+  force?: string[];
   /** 1.29: đường chia trên / dưới khối (hình tự vẽ, tô màu của khối kế bên). */
   divider?: { top?: BlockDivider; bottom?: BlockDivider };
+}
+
+/** Thuộc tính được phép ép; chuyển động (`transform`, `animation`) không có ở đây vì !important sẽ tắt hiệu ứng. */
+export const FORCE_PROPS = ["color", "background", "font-family", "font-size", "font-weight", "font-style", "line-height", "letter-spacing", "text-align", "text-transform", "text-decoration", "text-shadow", "padding", "margin", "width", "max-width", "min-height", "gap", "border", "border-radius", "box-shadow", "opacity"];
+
+/** Bản mạnh hơn mọi quy tắc theme của CSS đã sinh cho class `cls`, chỉ gồm các thuộc tính trong `props`; giữ media và :hover. */
+export function forceCss(css: string, cls: string, props: readonly string[] | undefined): string {
+  if (!props?.length) return "";
+  const own = `.${cls}.${cls}`;
+  const wanted = (decl: string) => props.some((p) => decl.startsWith(`${p}:`) || decl.startsWith(`${p}-`));
+  return css.replace(/([^{}]+)\{([^{}]*)\}/g, (_, sel: string, body: string) => {
+    const decls = body.split(";").filter(wanted).map((d) => `${d.replace(/\s*!important$/, "")}!important`);
+    return decls.length ? `${sel.replaceAll(own, `${own}:not(#_):not(#_)`)}{${decls.join(";")}}` : "";
+  }).replace(/@[^{}]+\{\}/g, "");
 }
 
 export const DIVIDER_SHAPES = ["wave", "curve", "tilt", "triangle", "zigzag", "arrow", "stairs", "ripple", "mountains"] as const;
@@ -515,6 +531,7 @@ export function normalizeStyle(v: unknown): BlockStyle | undefined {
   set("grow", int(0, 10)(v.grow));
   set("order", responsive(v.order, int(-10, 10)));
   set("customCss", normalizeCustomCss(v.customCss));
+  if (Array.isArray(v.force)) { const props = FORCE_PROPS.filter((p) => (v.force as unknown[]).includes(p)); if (props.length) set("force", props); }
   if (isObj(v.schedule)) {
     const iso = (x: unknown) => { const t = typeof x === "string" ? Date.parse(x) : NaN; return Number.isFinite(t) && t > 0 && t < 4102444800000 ? new Date(t).toISOString() : undefined; };
     const from = iso(v.schedule.from), until = iso(v.schedule.until);
@@ -782,7 +799,8 @@ export function styleClass(style: BlockStyle): string {
 
 /** CSS của một kiểu dáng: `.cls.cls{…}` + media query cho tablet / mobile + ẩn theo khổ + :hover. Rỗng → "". */
 export function styleCss(style: BlockStyle, cls = styleClass(style)): string {
-  return ruleCss(`.${cls}.${cls}`, style, true) + motionCss(style, cls) + scopeCustomCss(style.customCss, `.${cls}.${cls}`).css;
+  const own = ruleCss(`.${cls}.${cls}`, style, true);
+  return own + forceCss(own, cls, style.force) + motionCss(style, cls) + scopeCustomCss(style.customCss, `.${cls}.${cls}`).css;
 }
 
 /**
