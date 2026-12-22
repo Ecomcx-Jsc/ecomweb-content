@@ -17,7 +17,7 @@ test("bộ chọn không bắt đầu bằng selector bị bỏ (không tác đ�
   const r = css("body { display:none } .x { color:red } selectorx { color:red } selector { color: green }");
   assert.equal(r.css, ".b.b{color:green}"); assert.ok(r.dropped.length >= 1);
 });
-test("@media được giữ và gắn phạm vi; @import / @font-face / @keyframes bị bỏ cả khối", () => {
+test("@media được giữ và gắn phạm vi; @import / @font-face bị bỏ cả khối", () => {
   assert.equal(css("@media (max-width: 640px) { selector { padding: 4px } }").css, "@media (max-width: 640px){.b.b{padding:4px}}");
   const r = css("@import url(https://evil.test/x.css); @font-face { font-family: x; src: url(https://a.test/f.woff) } selector { color: red }");
   assert.ok(r.css.includes(".b.b{color:red}") && !r.css.includes("evil") && !r.css.includes("font-face"), r.css);
@@ -82,4 +82,27 @@ test("audience: chỉ nhận guest / user, giá trị khác bị bỏ", () => {
   assert.equal(normalizeStyle({ audience: "guest" })?.audience, "guest");
   assert.equal(normalizeStyle({ audience: "user" })?.audience, "user");
   assert.equal(normalizeStyle({ audience: "admin" }), undefined);
+});
+
+test("@keyframes: giữ lại, tên gắn theo khối, khai báo vẫn lọc, tôn trọng giảm chuyển động", () => {
+  const src = "selector { animation: wave 2s infinite; } @keyframes wave { from { transform: translateY(0); } 50% { transform: translateY(-4px); position: fixed; } to { opacity: 1; } }";
+  const a = scopeCustomCss(src, ".a");
+  const name = /@keyframes (wave-[a-z0-9]+)\{/.exec(a.css)?.[1];
+  assert.ok(name, a.css);
+  assert.match(a.css, new RegExp(`\\.a\\{animation:${name} 2s infinite\\}`));
+  assert.match(a.css, /50%\{transform:translateY\(-4px\)\}/);
+  assert.doesNotMatch(a.css, /position/);
+  assert.ok(a.dropped.length, "phần bị bỏ phải được báo");
+  assert.match(a.css, /@media \(prefers-reduced-motion:reduce\)\{\.a\{animation:none\}\}/);
+  assert.notEqual(/@keyframes (wave-[a-z0-9]+)/.exec(scopeCustomCss(src, ".b").css)?.[1], name, "hai khối không đụng tên");
+  // Tên lạ trong @keyframes hoặc bước sai: bỏ và báo, không chèn gì
+  for (const bad of ["@keyframes a b { from { opacity: 0 } }", "@keyframes k { body { opacity: 0 } }", "@keyframes k { from { background: url(http://x) } }"]) {
+    const r = scopeCustomCss(bad, ".a");
+    assert.equal(r.css, "", bad);
+    assert.ok(r.dropped.length, bad);
+  }
+});
+
+test("animation dùng keyframes có sẵn của theme: giữ nguyên tên", () => {
+  assert.match(scopeCustomCss("selector:hover { animation-name: ecx-ifx-spin; animation-duration: 1s }", ".a").css, /animation-name:ecx-ifx-spin/);
 });

@@ -2,7 +2,8 @@
  * CSS riêng của khối (tab Nâng cao): người dùng viết quy tắc với từ khoá `selector` (= chính khối), ví dụ
  *   selector { box-shadow: 0 4px 12px #0002 }   selector:hover { opacity: .8 }   selector img { border-radius: 8px }
  * hoặc chỉ các khai báo trần (`color: red; margin: 0`). Mỗi quy tắc bị buộc nằm trong khối (bộ chọn phải bắt đầu bằng `selector`),
- * chỉ nhận @media; khai báo / giá trị nguy hiểm bị bỏ từng cái một (không bỏ cả đoạn) và được báo lại cho người soạn.
+ * chỉ nhận @media và @keyframes (tên gắn theo khối, cùng bộ lọc khai báo); khai báo / giá trị nguy hiểm bị bỏ từng cái một
+ * (không bỏ cả đoạn) và được báo lại cho người soạn. Có animation thì tự thêm phần tắt cho người đặt "giảm chuyển động".
  * Mục tiêu bảo mật: tác giả quyền thấp không dùng CSS riêng để: tải tài nguyên ngoài lạ (@import, url() lạ), chạy mã (expression,
  * javascript:, behavior, -moz-binding), thoát khỏi thẻ <style> (`<`), phủ kín trang (position: fixed) hoặc tác động ngoài khối.
  */
@@ -74,6 +75,31 @@ function cleanDecls(body, drop) {
     }
     return out;
 }
+const KEYFRAMES = /@(?:-webkit-)?keyframes\s+([a-zA-Z_][\w-]{0,40})(?=\s*\{)/g;
+const STEP = /^(from|to|(?:100|\d{1,2})(?:\.\d+)?%)$/i;
+const hash = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+} return h.toString(36); };
+/** Vị trí ngay sau dấu } khớp với { ở `open` (hết chuỗi nếu thiếu). */
+const closeOf = (src, open) => { let depth = 1, j = open + 1; while (j < src.length && depth) {
+    depth += src[j] === "{" ? 1 : src[j] === "}" ? -1 : 0;
+    j++;
+} return j; };
+/** Mỗi cặp `đầu { thân }` cùng cấp. */
+function pairs(src) {
+    const out = [];
+    let k = 0;
+    while (k < src.length && out.length < 100) {
+        const o = src.indexOf("{", k);
+        if (o < 0)
+            break;
+        const c = closeOf(src, o);
+        out.push([src.slice(k, o).trim(), src.slice(o + 1, c - 1)]);
+        k = c;
+    }
+    return out;
+}
 /** Lọc và gắn phạm vi. `scope` là bộ chọn của khối do mã gọi đưa vào (vd `.ecx-s-abc.ecx-s-abc`). */
 export function scopeCustomCss(raw, scope) {
     const dropped = new Set();
@@ -89,6 +115,23 @@ export function scopeCustomCss(raw, scope) {
     if (!src.includes("{"))
         src = `selector{${src}}`;
     let css = "";
+    // Tên @keyframes của khối được đổi theo phạm vi để hai khối không ghi đè nhau
+    const names = new Map([...src.matchAll(KEYFRAMES)].map((m) => [m[1], `${m[1]}-${hash(scope)}`]));
+    const rename = (decl) => (/^(-webkit-)?animation(-name)?:/i.test(decl) && names.size
+        ? decl.slice(0, decl.indexOf(":") + 1) + decl.slice(decl.indexOf(":") + 1).split(/([\s,]+)/).map((t) => names.get(t) ?? t).join("") : decl);
+    const still = new Set(); // bộ chọn có animation → tắt khi người dùng đặt giảm chuyển động
+    const keyframes = (name, body) => {
+        const steps = pairs(body).map(([head, decls]) => {
+            const list = head.split(",").map((s) => s.trim());
+            if (!list.every((s) => STEP.test(s)) || decls.includes("{")) {
+                drop("bước của @keyframes chỉ nhận from, to hoặc %");
+                return "";
+            }
+            const ok = cleanDecls(decls, drop);
+            return ok.length ? `${list.join(",")}{${ok.join(";")}}` : "";
+        }).join("");
+        return steps ? `@keyframes ${name}{${steps}}` : "";
+    };
     const rule = (selectors, body) => {
         const list = splitTop(selectors, ",").map((s) => s.trim()).filter(Boolean);
         const ok = [];
@@ -103,7 +146,10 @@ export function scopeCustomCss(raw, scope) {
             }
             ok.push(scope + s.slice("selector".length));
         }
-        const decls = cleanDecls(body, drop);
+        const decls = cleanDecls(body, drop).map(rename);
+        if (decls.some((d) => /^(-webkit-)?animation(-name)?:(?!\s*none)/i.test(d)))
+            for (const s of ok)
+                still.add(s);
         return ok.length && decls.length ? `${ok.join(",")}{${decls.join(";")}}` : "";
     };
     // đọc tuần tự: [@media (…) {] bộ chọn { khai báo } … [}]
@@ -114,36 +160,20 @@ export function scopeCustomCss(raw, scope) {
             break;
         const head = src.slice(i, open).trim();
         if (head.startsWith("@")) {
-            if (!/^@media\s+[\w\s:(),.\-<>=\d/]+$/i.test(head)) {
-                drop(`chỉ nhận @media (đã bỏ ${head.slice(0, 20)})`); // bỏ cả khối: tìm } khớp
-                let depth = 1, j = open + 1;
-                while (j < src.length && depth) {
-                    depth += src[j] === "{" ? 1 : src[j] === "}" ? -1 : 0;
-                    j++;
-                }
-                i = j;
+            const j = closeOf(src, open), inner = src.slice(open + 1, j - 1);
+            i = j;
+            const kf = /^@(?:-webkit-)?keyframes\s+([a-zA-Z_][\w-]{0,40})$/.exec(head);
+            if (kf) {
+                css += keyframes(names.get(kf[1]) ?? kf[1], inner);
                 continue;
             }
-            let depth = 1, j = open + 1;
-            while (j < src.length && depth) {
-                depth += src[j] === "{" ? 1 : src[j] === "}" ? -1 : 0;
-                j++;
+            if (!/^@media\s+[\w\s:(),.\-<>=\d/]+$/i.test(head)) {
+                drop(`chỉ nhận @media và @keyframes (đã bỏ ${head.slice(0, 20)})`);
+                continue;
             }
-            const inner = src.slice(open + 1, j - 1);
-            let k = 0, innerCss = "";
-            while (k < inner.length) {
-                const o2 = inner.indexOf("{", k);
-                if (o2 < 0)
-                    break;
-                const c2 = inner.indexOf("}", o2);
-                if (c2 < 0)
-                    break;
-                innerCss += rule(inner.slice(k, o2), inner.slice(o2 + 1, c2));
-                k = c2 + 1;
-            }
+            const innerCss = pairs(inner).map(([sel, body]) => rule(sel, body)).join("");
             if (innerCss)
                 css += `${head}{${innerCss}}`;
-            i = j;
             continue;
         }
         const close = src.indexOf("}", open);
@@ -154,6 +184,8 @@ export function scopeCustomCss(raw, scope) {
         css += rule(head, src.slice(open + 1, close));
         i = close + 1;
     }
+    if (still.size)
+        css += `@media (prefers-reduced-motion:reduce){${[...still].join(",")}{animation:none}}`;
     return { css, dropped: [...dropped] };
 }
 /** Chuỗi hợp lệ để lưu: cắt dài, bỏ khoảng trắng thừa; rỗng → undefined. (Việc lọc nguy hiểm làm lúc sinh CSS và báo ở trình soạn.) */

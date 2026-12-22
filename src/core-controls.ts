@@ -16,6 +16,27 @@ const img = (decl: string, hover = false): Css => hover ? { [`${W}:hover img`]: 
 /** Nút: khối nút đứng riêng có vỏ `<p>` (class ở p), trong nhóm nút thì class ở chính thẻ `<a>`. */
 const btnHover = (decl: string): Css => ({ [`${W}:is(a):hover`]: decl, [`${W} a:hover`]: decl });
 const SHADOWS = ["sm", "md", "lg", "xl"];
+/**
+ * Bảng bo góc: viền gộp (collapse) bị cắt mất ở bốn góc → tách ô (khoảng cách 0), mỗi đường viền vẽ một lần, bốn ô góc bo theo bảng.
+ * `calc(x * 0)` / chú thích giữ {{VALUE}} trong khai báo (bộ kiểm yêu cầu) — chỉ áp khi có đặt bo góc.
+ */
+function tableRounded(): Css {
+  const zero = "calc({{VALUE}} * 0)";
+  const first = [`${W} thead > tr:first-child`, `${W} tbody:not(thead + tbody) > tr:first-child`];
+  const last = [`${W} tfoot > tr:last-child`, `${W} tbody:not(:has(~ tfoot)) > tr:last-child`];
+  const corner = (rows: string[], cell: string, prop: string): Css => Object.fromEntries(rows.map((r) => [`${r} > ${cell}`, `${prop}: {{VALUE}}`]));
+  return {
+    [W]: "border-radius: {{VALUE}}",
+    [`${W} table`]: "border-collapse: separate /*{{VALUE}}*/",
+    [`${W}  table`]: `border-spacing: ${zero}`,
+    [`${W} tr > * + *`]: `border-inline-start-width: ${zero}`,
+    [`${W} tr + tr > *`]: `border-top-width: ${zero}`,
+    [`${W} thead + tbody > tr:first-child > *`]: `border-top-width: ${zero}`,
+    [`${W} tbody + tfoot > tr:first-child > *`]: `border-top-width: ${zero}`,
+    ...corner(first, ":first-child", "border-start-start-radius"), ...corner(first, ":last-child", "border-start-end-radius"),
+    ...corner(last, ":first-child", "border-end-start-radius"), ...corner(last, ":last-child", "border-end-end-radius"),
+  };
+}
 // Nhóm thuộc tính thường gặp của phần (1.26)
 const BOX: PartProp[] = ["background", "border", "radius", "shadow", "padding"];
 const TEXT: PartProp[] = ["typography", "color", "margin"];
@@ -115,7 +136,7 @@ const RAW_CORE_CONTROLS: readonly BlockControls[] = [
     tableBorderStyle: choice("tableBorder", ["solid", "dashed", "dotted", "double", "none"], { [`${W} :is(th,td)`]: "border-style: {{VALUE}}" }),
     tableCollapse: choice("tableBorder", ["collapse", "separate"], { [`${W} table`]: "border-collapse: {{VALUE}}" }),
     tableSpacing: length("tableBorder", { [`${W} table`]: "border-spacing: {{VALUE}}" }),
-    tableRadius: length("tableBorder", { [W]: "border-radius: {{VALUE}}" }),
+    tableRadius: length("tableBorder", tableRounded()),
     tableHoverRowBg: color("table", { [`${W} tbody tr:hover > :is(td,th)`]: "background: {{VALUE}}" }, "hover"),
     tableHoverRowColor: color("table", { [`${W} tbody tr:hover > :is(td,th)`]: "color: {{VALUE}}" }, "hover"),
     tableMinWidth: { ...length("tableScroll", { [`${W} table`]: "min-width: {{VALUE}}" }, true), tab: "settings" },
