@@ -122,12 +122,18 @@ export interface BlockStyle {
     audience?: "guest" | "user";
     /** 1.30: CSS riêng của khối (viết với `selector`, lọc an toàn khi sinh CSS) — xem custom-css.ts. */
     customCss?: string;
+    /** Thuộc tính CSS bị theme ép (`!important`, `#id`…): kiểu của khối (cả các phần) ở đúng thuộc tính này được sinh mạnh hơn theme. */
+    force?: string[];
     /** 1.29: đường chia trên / dưới khối (hình tự vẽ, tô màu của khối kế bên). */
     divider?: {
         top?: BlockDivider;
         bottom?: BlockDivider;
     };
 }
+/** Thuộc tính được phép ép; chuyển động (`transform`, `animation`) không có ở đây vì !important sẽ tắt hiệu ứng. */
+export declare const FORCE_PROPS: string[];
+/** Bản mạnh hơn mọi quy tắc theme của CSS đã sinh cho class `cls`, chỉ gồm các thuộc tính trong `props`; giữ media và :hover. */
+export declare function forceCss(css: string, cls: string, props: readonly string[] | undefined): string;
 export declare const DIVIDER_SHAPES: readonly ["wave", "curve", "tilt", "triangle", "zigzag", "arrow", "stairs", "ripple", "mountains"];
 export interface BlockDivider {
     shape: (typeof DIVIDER_SHAPES)[number];
