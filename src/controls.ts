@@ -11,7 +11,7 @@
  * mẫu CSS do plugin viết bị từ chối nếu có `{ } ; < @ \` hoặc url( / expression( / import. Không hợp lệ → bỏ, không chèn.
  * Kiểu chỉ có ô (không sinh CSS, 1.23): boolean, string, url, textarea, datetime — plugin đọc giá trị qua controlValue.
  */
-import { BREAKPOINTS, DEVICES, colorCss, normalizeStyle, ruleCss, spacingValue, type BlockStyle, type Device } from "./style.js";
+import { forceCss, BREAKPOINTS, DEVICES, colorCss, normalizeStyle, ruleCss, spacingValue, type BlockStyle, type Device } from "./style.js";
 import { isSafeUrl } from "./url.js";
 
 /** Kiểu được khai `css` (giá trị đã chuẩn hoá thành token CSS an toàn). */
@@ -235,7 +235,8 @@ export function controlsCss(list: readonly BlockControls[], type: string, attrs:
   if (!decls.length && !hasParts) return null;
   // Khổ base băm như trước 1.24 → class của nội dung cũ không đổi; phần (1.26) chỉ vào khoá khi có
   const base = decls.map(([d, sel, decl]) => (d === "base" ? [sel, decl] : [d, sel, decl]));
-  const key = JSON.stringify(hasParts ? [base, parts] : base);
+  const force = normalizeStyle({ force: (attrs.style as { force?: unknown } | null | undefined)?.force })?.force;
+  const key = JSON.stringify(force ? [base, parts ?? null, force] : hasParts ? [base, parts] : base);
   let h = 0x811c9dc5;
   for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   const cls = `ecx-c-${h.toString(36)}`;
@@ -247,8 +248,9 @@ export function controlsCss(list: readonly BlockControls[], type: string, attrs:
     const rules = [...bySel].map(([sel, ds]) => `.${cls}.${cls}${sel}{${ds.join(";")}}`).join("");
     if (rules) css += d === "base" ? rules : `${media[d]}{${rules}}`;
   }
+  if (hasParts) css += partsCss(list, type, parts!, cls);
+  css += forceCss(css, cls, force);
   if (!hasParts) return { cls, css };
-  css += partsCss(list, type, parts!, cls);
   const self = Object.assign({}, ...partsFor(list, type).filter(([n, spec]) => parts![n]?.style && selectorList(spec.selector)?.some((x) => x === "" || x.startsWith(":"))).map(([n]) => parts![n].style)) as BlockStyle;
   return Object.keys(self).length ? { cls, css, self } : { cls, css };
 }
