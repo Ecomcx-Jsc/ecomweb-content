@@ -771,6 +771,7 @@
   :where(.ecx-content) :where(.ecx-align-full) { --_w: var(--ecx-full-width, 100vw); }
   /* Các Phần (khối rộng hết trang) xếp liền nhau: nền chạm nhau, không hở một dải trắng giữa hai phần */
   :where(.ecx-content) > :where(.ecx-align-full) + :where(.ecx-align-full) { margin-top: 0 !important; }
+  :where(.ecx-content) > :where(.ecx-align-full:has(+ .ecx-align-full)) { margin-bottom: 0 !important; }
   :where(.ecx-content) :where(.ecx-align-wide, .ecx-align-full) :where(.ecx-align-wide, .ecx-align-full) { --_w: 100%; }
   /* Thanh cuộn dọc nằm trong 100vw → khối toàn trang dư vài px gây cuộn ngang: cắt (clip không tạo vùng cuộn, sticky vẫn chạy) */
   :where(body:has(.ecx-content .ecx-align-full, .ecx-content .ecx-align-wide)) { overflow-x: clip; }
