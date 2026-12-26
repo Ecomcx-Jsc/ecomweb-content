@@ -787,7 +787,7 @@
   /* Khối Rộng/Toàn trang nằm TRONG nhóm / cột / bìa: chỉ rộng bằng khung chứa nó (như WP) — không thể rộng bằng màn hình mà không tràn ngang hoặc lệch trái. Nhóm khung đọc (.ecx-is-reading, cột chữ của bài) KHÔNG kẹp: khối Rộng/Toàn trang vẫn tràn ra khỏi cột đọc */
   :where(.ecx-content) :where(.ecx-group:not(.ecx-is-reading), .ecx-columns, .ecx-cover, li) :where(.ecx-align-wide, .ecx-align-full) { --_w: 100%; max-width: none; margin-left: 0 !important; margin-right: 0 !important; }
   /* Khu (kiểu "section") giới hạn bề rộng của từng khối con: khối Rộng nằm giữa khu như các khối khác, không dạt sang trái */
-  :where(.ecx-content) :where(.ecx-is-section) > :where(.ecx-align-wide) { margin-left: auto !important; margin-right: auto !important; }
+  :where(.ecx-content) :where(.ecx-is-section) > :where(.ecx-align-wide, .ecx-gallery) { margin-left: auto !important; margin-right: auto !important; }
   /* 1.27 Lưới có số cột riêng cho tablet / điện thoại */
   :where(.ecx-post-template.is-grid.is-responsive) { --_per: var(--per, 3); display: grid; grid-template-columns: repeat(var(--_per), minmax(0, 1fr)); gap: var(--gap, 1.5rem); }
   @media (max-width: 1024px) { :where(.ecx-post-template.is-grid.is-responsive) { --_per: var(--per-tablet, 3); } }
