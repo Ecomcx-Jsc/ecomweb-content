@@ -546,6 +546,15 @@ function readableOn(bg) {
     const L = 0.2126 * lin(0) + 0.7152 * lin(2) + 0.0722 * lin(4), dark = 0.0129; // độ chói của #0f1e29
     return (L + 0.05) / (dark + 0.05) >= 1.05 / (L + 0.05) ? "#0f1e29" : "#fff";
 }
+/**
+ * Nút không tự đặt màu phải nhìn thấy được trên nền của khối chứa: nền màu chính → nút đặc đảo màu; nền đậm → nút viền theo màu chữ.
+ * Nền khác trả biến về mặc định, để thẻ sáng nằm trong dải đậm vẫn có nút màu chính.
+ */
+const bandButtons = (bg, text) => {
+    const main = bg === "primary", dark = main || bg === "dark" || readableOn(bg) === "#fff";
+    const line = dark ? (text ? colorValue(text) : main ? "var(--ecx-color-primary-fg,#fff)" : "#fff") : "initial";
+    return [`--ecx-band-line:${line}`, `--ecx-band-btn:${main ? line : "initial"}`, `--ecx-band-btn-fg:${main ? "var(--ecx-color-primary)" : "initial"}`];
+};
 const colorValue = (v) => {
     if (COLOR.test(v))
         return v;
@@ -593,7 +602,7 @@ function declarations(style, autoText = false) {
             out[d].push(`text-shadow:${sh.x}px ${sh.y}px ${sh.blur}px ${colorValue(sh.color)}`);
         const ta = style.textAlign?.[d];
         if (ta !== undefined)
-            out[d].push(`text-align:${ta}`);
+            out[d].push(`text-align:${ta}`, `--ecx-buttons-align:${ta === "center" ? "center" : ta === "right" ? "flex-end" : "flex-start"}`); // nút trong khối căn giữa cũng nằm giữa
         const od = style.order?.[d];
         if (od !== undefined)
             out[d].push(`order:${od}`);
@@ -633,7 +642,7 @@ function declarations(style, autoText = false) {
                 o.push(`color:${fg}`);
         } // nền hex mà không khai chữ: tự chọn chữ đọc được (bộ màu tối đặt chữ sáng)
         if (cb)
-            o.push(`${d === "base" ? "background" : "background-color"}:${colorValue(cb)}`);
+            o.push(`${d === "base" ? "background" : "background-color"}:${colorValue(cb)}`, ...bandButtons(cb, ct));
         const bwd = dv(style.border?.width), bst = dv(style.border?.style), bco = dv(style.border?.color);
         const sides = (w) => SIDES.map((x) => (w[x] ? spacing(w[x]) : "0")).join(" ");
         if (d === "base") {

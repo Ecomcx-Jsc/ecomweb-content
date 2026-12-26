@@ -89,3 +89,12 @@ test("bản đồ: địa chỉ có emoji bị cắt giữa cặp ký tự thay 
   assert.match(url, /^https:\/\/www\.google\.com\/maps\?q=a+%EF%BF%BD&z=14/);
   assert.equal(mapEmbedUrl({ address: "Hà Nội 😀" }), "https://www.google.com/maps?q=H%C3%A0%20N%E1%BB%99i%20%F0%9F%98%80&z=14&t=m&output=embed");
 });
+
+test("every icon is drawn inside its 24×24 frame", async () => {
+  const { ICON_PATHS } = await import("../src/index.js");
+  for (const [name, d] of Object.entries(ICON_PATHS as Record<string, string>)) {
+    // Ghép nhiều nét vào một chuỗi: nét sau phải mở bằng "M" tuyệt đối trong khung ("m" sẽ tính từ nét trước, "M32" là lỗi cộng chữ)
+    assert.doesNotMatch(d.slice(1), /m/, name);
+    for (const m of d.matchAll(/M\s*(-?[\d.]+)[\s,]*(-?[\d.]+)/g)) assert.ok(+m[1] >= 0 && +m[1] <= 24 && +m[2] >= 0 && +m[2] <= 24, `${name}: ${m[0]}`);
+  }
+});

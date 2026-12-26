@@ -177,7 +177,8 @@
 
   /* Bộ khối cơ bản (1.9) */
   :where(.ecx-spacer) { display: block; }
-  :where(.ecx-buttons-group) { display: flex; flex-wrap: wrap; gap: .75em; margin: var(--ecx-flow) 0; }
+  :where(.ecx-buttons-group) { display: flex; flex-wrap: wrap; justify-content: var(--ecx-buttons-align, normal); gap: .75em; margin: var(--ecx-flow) 0; }
+  :where(.ecx-buttons-group.is-left) { justify-content: flex-start; }
   :where(.ecx-buttons-group.is-center) { justify-content: center; }
   :where(.ecx-buttons-group.is-right) { justify-content: flex-end; }
   :where(.ecx-buttons-group.is-space-between) { justify-content: space-between; }
@@ -233,7 +234,7 @@
   :where(.ecx-field input:focus-visible, .ecx-field textarea:focus-visible, .ecx-field select:focus-visible) { outline: 2px solid var(--ecx-color-primary); outline-offset: 1px; }
   :where(.ecx-field) :where([aria-invalid=true]) { border-color: var(--ecx-color-danger); }
   /* Nút gửi: nền / màu mặc định ở CSS (không inline) để phần "Nút" của Form ghi đè được */
-  :where(.ecx-form-actions .ecx-button-primary) { background: var(--ecx-btn-bg, var(--ecx-button-bg, var(--cms-button-bg, var(--ecx-color-primary)))); color: var(--ecx-btn-color, var(--ecx-button-fg, var(--cms-button-fg, var(--ecx-color-primary-fg)))); }
+  :where(.ecx-form-actions .ecx-button-primary) { background: var(--ecx-btn-bg, var(--ecx-band-btn, var(--ecx-button-bg, var(--cms-button-bg, var(--ecx-color-primary))))); color: var(--ecx-btn-color, var(--ecx-band-btn-fg, var(--ecx-button-fg, var(--cms-button-fg, var(--ecx-color-primary-fg))))); }
   /* 1.28 Cỡ ô nhập: nhỏ / lớn (vừa = mặc định) */
   :where(.ecx-form-blocks.is-size-sm) :where(.ecx-field) :where(input:not([type=checkbox], [type=radio]), select) { min-height: calc(var(--ecx-input-height) * .8); font-size: .875em; }
   :where(.ecx-form-blocks.is-size-lg) :where(.ecx-field) :where(input:not([type=checkbox], [type=radio]), select) { min-height: calc(var(--ecx-input-height) * 1.25); font-size: 1.125em; }
@@ -778,6 +779,8 @@
   :where(.ecx-cover.ecx-is-constrained) > :where(.ecx-cover-inner) { max-width: var(--ecx-content-width, 760px); }
   /* Khối Rộng/Toàn trang nằm TRONG nhóm / cột / bìa: chỉ rộng bằng khung chứa nó (như WP) — không thể rộng bằng màn hình mà không tràn ngang hoặc lệch trái. Nhóm khung đọc (.ecx-is-reading, cột chữ của bài) KHÔNG kẹp: khối Rộng/Toàn trang vẫn tràn ra khỏi cột đọc */
   :where(.ecx-content) :where(.ecx-group:not(.ecx-is-reading), .ecx-columns, .ecx-cover, li) :where(.ecx-align-wide, .ecx-align-full) { --_w: 100%; max-width: none; margin-left: 0 !important; margin-right: 0 !important; }
+  /* Khu (kiểu "section") giới hạn bề rộng của từng khối con: khối Rộng nằm giữa khu như các khối khác, không dạt sang trái */
+  :where(.ecx-content) :where(.ecx-is-section) > :where(.ecx-align-wide) { margin-left: auto !important; margin-right: auto !important; }
   /* 1.27 Lưới có số cột riêng cho tablet / điện thoại */
   :where(.ecx-post-template.is-grid.is-responsive) { --_per: var(--per, 3); display: grid; grid-template-columns: repeat(var(--_per), minmax(0, 1fr)); gap: var(--gap, 1.5rem); }
   @media (max-width: 1024px) { :where(.ecx-post-template.is-grid.is-responsive) { --_per: var(--per-tablet, 3); } }

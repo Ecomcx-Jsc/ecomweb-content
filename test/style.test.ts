@@ -69,3 +69,12 @@ test("khối Mục lục dùng lớp .ecx-contents*, không trùng .ecx-toc củ
   assert.ok(css.includes(".ecx-contents"));
   assert.ok(!/\.ecx-toc/.test(css));
 });
+
+test("buttons stay visible on a coloured band, and a light card inside it gets the normal button back", async () => {
+  const { styleCss } = await import("../src/index.js");
+  const css = (background: string, text?: string) => styleCss({ color: { background, ...(text ? { text } : {}) } } as never, "x");
+  assert.match(css("primary"), /--ecx-band-btn:var\(--ecx-color-primary-fg,#fff\)/);
+  assert.match(css("primary", "#ffffff"), /--ecx-band-line:#ffffff/);
+  assert.match(css("dark"), /--ecx-band-line:#fff;--ecx-band-btn:initial/);
+  assert.match(css("surface"), /--ecx-band-line:initial;--ecx-band-btn:initial/);
+});

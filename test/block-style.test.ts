@@ -26,7 +26,7 @@ test("style: CSS theo khổ màn hình, preset thành biến, ẩn theo khổ", 
   const cls = styleClass(style);
   assert.match(cls, /^ecx-s-[0-9a-z]+$/);
   assert.equal(styleCss(style, "x"),
-    ".x.x{padding:var(--ecx-spacing-lg);font-size:var(--ecx-font-size-2xl);color:var(--ecx-color-primary, primary);background:#000}" +
+    ".x.x{padding:var(--ecx-spacing-lg);font-size:var(--ecx-font-size-2xl);color:var(--ecx-color-primary, primary);background:#000;--ecx-band-line:var(--ecx-color-primary, primary);--ecx-band-btn:initial;--ecx-band-btn-fg:initial}" +
     "@media (max-width:1024px){.x.x{font-size:20px}}" +
     "@media (max-width:640px){.x.x{padding-top:var(--ecx-spacing-sm);padding-bottom:var(--ecx-spacing-sm)}}" +
     "@media (min-width:641px) and (max-width:1024px){.x.x{display:none!important}}");

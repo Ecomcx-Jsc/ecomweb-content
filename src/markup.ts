@@ -84,10 +84,10 @@ export function blockShell(type: string, attrs: Attrs = {}, parent?: { type: str
       const variant = buttonVariant(attrs);
       // 1.24: --ecx-btn-color / --ecx-btn-bg = ô Kiểu dáng của từng nút (core-controls.ts), trống thì như cũ theo token
       const look: Record<string, string> = variant === "outline"
-        ? { border: "var(--ecx-border-width, 1px) solid var(--ecx-btn-color, var(--ecx-button-bg, var(--cms-button-bg, var(--ecx-color-primary, currentColor))))", color: "var(--ecx-btn-color, var(--ecx-button-bg, var(--cms-button-bg, var(--ecx-color-primary, inherit))))", background: "var(--ecx-btn-bg, transparent)" }
+        ? { border: "var(--ecx-border-width, 1px) solid var(--ecx-btn-color, var(--ecx-band-line, var(--ecx-button-bg, var(--cms-button-bg, var(--ecx-color-primary, currentColor)))))", color: "var(--ecx-btn-color, var(--ecx-band-line, var(--ecx-button-bg, var(--cms-button-bg, var(--ecx-color-primary, inherit)))))", background: "var(--ecx-btn-bg, transparent)" }
         : variant === "secondary"
           ? { background: "var(--ecx-btn-bg, var(--ecx-button-secondary-bg, var(--cms-button-secondary-bg, color-mix(in srgb, currentColor 12%, transparent))))", color: "var(--ecx-btn-color, inherit)" }
-          : { background: "var(--ecx-btn-bg, var(--ecx-button-bg, var(--cms-button-bg, var(--ecx-color-primary, #1a597b))))", color: "var(--ecx-btn-color, var(--ecx-button-fg, var(--cms-button-fg, var(--ecx-color-primary-fg, #fff))))" };
+          : { background: "var(--ecx-btn-bg, var(--ecx-band-btn, var(--ecx-button-bg, var(--cms-button-bg, var(--ecx-color-primary, #1a597b)))))", color: "var(--ecx-btn-color, var(--ecx-band-btn-fg, var(--ecx-button-fg, var(--cms-button-fg, var(--ecx-color-primary-fg, #fff)))))" };
       // 1.26: có icon → flex (icon + chữ thẳng hàng, cách nhau); rộng hết khung → block / flex, chữ giữa
       const icon = !!buttonIcon(attrs), full = attrs.width === "full";
       const fx = icon ? buttonIconFx(attrs) : { className: undefined, style: {} };
