@@ -218,7 +218,7 @@
   @media (prefers-reduced-motion: reduce) { :where(.ecx-button[class*="ecx-ifx-"] > .ecx-widget-icon) { animation: none !important; } }
   /* 1.21: form cơ bản (khối form / formField) — ô theo màu chữ của theme, hai ô "nửa hàng" đứng cạnh nhau từ 640px */
   /* 1.26: lưới 6 phần → ô nửa hàng (3) và một phần ba hàng (2) */
-  :where(.ecx-form-blocks) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem 1.25rem; margin: var(--ecx-flow) 0; }
+  :where(.ecx-form-blocks) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem 1.25rem; margin: var(--ecx-flow) 0; text-align: start; } /* nhãn thẳng hàng với ô, kể cả trong dải canh giữa */
   :where(.ecx-form-blocks) > :where(*) { grid-column: 1 / -1; margin: 0; }
   :where(.ecx-form-blocks) > :where(.ecx-field.is-half) { grid-column: span 3; }
   :where(.ecx-form-blocks) > :where(.ecx-field.is-third) { grid-column: span 2; }
