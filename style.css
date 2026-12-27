@@ -218,7 +218,7 @@
   @media (prefers-reduced-motion: reduce) { :where(.ecx-button[class*="ecx-ifx-"] > .ecx-widget-icon) { animation: none !important; } }
   /* 1.21: form cơ bản (khối form / formField) — ô theo màu chữ của theme, hai ô "nửa hàng" đứng cạnh nhau từ 640px */
   /* 1.26: lưới 6 phần → ô nửa hàng (3) và một phần ba hàng (2) */
-  :where(.ecx-form-blocks) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem 1.25rem; margin: var(--ecx-flow) 0; }
+  :where(.ecx-form-blocks) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem 1.25rem; margin: var(--ecx-flow) 0; text-align: start; } /* nhãn thẳng hàng với ô, kể cả trong dải canh giữa */
   :where(.ecx-form-blocks) > :where(*) { grid-column: 1 / -1; margin: 0; }
   :where(.ecx-form-blocks) > :where(.ecx-field.is-half) { grid-column: span 3; }
   :where(.ecx-form-blocks) > :where(.ecx-field.is-third) { grid-column: span 2; }
@@ -257,9 +257,12 @@
   :where(.ecx-cover.is-top) { align-items: flex-start; }
   :where(.ecx-cover.is-bottom) { align-items: flex-end; }
   :where(.ecx-cover.is-fixed) { background-attachment: fixed; }
-  :where(.ecx-cover-img, .ecx-cover-video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Ảnh lấp khung: !important vì theme hay đặt img { height: auto } ngoài layer, ảnh sẽ hụt so với khung */
+  :where(.ecx-cover-img, .ecx-cover-video) { position: absolute; inset: 0; width: 100%; height: 100% !important; object-fit: cover; }
   :where(.ecx-cover-overlay) { position: absolute; inset: 0; }
   :where(.ecx-cover-inner) { position: relative; width: 100%; max-width: 960px; margin-inline: auto; }
+  /* Bìa rộng hết trang: chữ thẳng lề với các Phần bên dưới */
+  :where(.ecx-cover.ecx-align-full) > :where(.ecx-cover-inner) { max-width: min(var(--ecx-wide-width, 1200px), 100%); }
   :where(.ecx-cover) :where(a:not(.ecx-button)) { color: inherit; }
   /* 1.24 Tabs: thanh tiêu đề + gạch chân thẻ đang mở (website TabsClient và khung soạn cùng markup / vai trò ARIA) */
   :where(.ecx-tabs) { margin: var(--ecx-flow) 0; }
@@ -580,7 +583,7 @@
   @media (max-width: 640px) { :where(.ecx-gallery.is-mosaic) > :where(.ecx-gallery-item:nth-child(5n + 1)) { grid-column: auto; grid-row: auto; } }
   /* Tiles: ô dày đặc, mẫu lặp mỗi 7 ảnh (rộng, cao, vuông…) với hàng cao cố định */
   :where(.ecx-gallery.is-tiles) > :where(.ecx-gallery-item) { overflow: hidden; }
-  :where(.ecx-gallery.is-tiles) > :where(.ecx-gallery-item) :where(img) { width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto !important; }
+  :where(.ecx-gallery.is-tiles) > :where(.ecx-gallery-item) :where(img) { width: 100%; height: 100% !important; object-fit: cover; aspect-ratio: auto !important; }
   :where(.ecx-gallery.is-tiles) > :where(.ecx-gallery-item:nth-child(7n + 1)) { grid-column: span 2; grid-row: span 2; }
   :where(.ecx-gallery.is-tiles) > :where(.ecx-gallery-item:nth-child(7n + 4)) { grid-row: span 2; }
   :where(.ecx-gallery.is-tiles) > :where(.ecx-gallery-item:nth-child(7n + 6)) { grid-column: span 2; }
@@ -610,7 +613,7 @@
   :where(.ecx-image-overlay-media) { margin: 0; }
   :where(.ecx-image-overlay.has-ratio .ecx-image-overlay-media) { position: absolute; inset: 0; }
   :where(.ecx-image-overlay-media) :where(img) { display: block; width: 100%; height: auto; max-width: none; margin: 0; transition: transform var(--_dur) ease-in-out, filter var(--_dur) ease-in-out; }
-  :where(.ecx-image-overlay.has-ratio .ecx-image-overlay-media img) { height: 100%; object-fit: cover; }
+  :where(.ecx-image-overlay.has-ratio .ecx-image-overlay-media img) { height: 100% !important; object-fit: cover; }
   :where(.ecx-image-overlay-tint) { position: absolute; inset: 0; background: var(--ecx-ov-color, var(--ecx-color-primary, black)); opacity: var(--ecx-ov-rest, 0); transition: opacity var(--_dur) ease-in-out; pointer-events: none; }
   :where(.ecx-image-overlay:hover .ecx-image-overlay-tint, .ecx-image-overlay:focus-within .ecx-image-overlay-tint) { opacity: var(--ecx-ov-hover, .6); }
   :where(.ecx-image-overlay-body) { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .25rem; padding: 1rem; text-align: center; box-sizing: border-box; pointer-events: none; }
@@ -771,6 +774,10 @@
   :where(.ecx-content) :where(.ecx-align-full) { --_w: var(--ecx-full-width, 100vw); }
   /* Các Phần (khối rộng hết trang) xếp liền nhau: nền chạm nhau, không hở một dải trắng giữa hai phần */
   :where(.ecx-content) > :where(.ecx-align-full) + :where(.ecx-align-full) { margin-top: 0 !important; }
+  :where(.ecx-content) > :where(.ecx-align-full:has(+ .ecx-align-full)) { margin-bottom: 0 !important; }
+  /* Bìa / Phần rộng hết trang đứng đầu hoặc cuối trang thì sát header / footer (thẻ <style> của trang đứng trước không tính) */
+  :where(.ecx-content) > :where(.ecx-cover, .ecx-is-section):where(.ecx-align-full:not(:not(style, script, link) ~ *)) { margin-top: 0 !important; }
+  :where(.ecx-content) > :where(.ecx-cover, .ecx-is-section):where(.ecx-align-full:last-child) { margin-bottom: 0 !important; }
   :where(.ecx-content) :where(.ecx-align-wide, .ecx-align-full) :where(.ecx-align-wide, .ecx-align-full) { --_w: 100%; }
   /* Thanh cuộn dọc nằm trong 100vw → khối toàn trang dư vài px gây cuộn ngang: cắt (clip không tạo vùng cuộn, sticky vẫn chạy) */
   :where(body:has(.ecx-content .ecx-align-full, .ecx-content .ecx-align-wide)) { overflow-x: clip; }
@@ -780,7 +787,7 @@
   /* Khối Rộng/Toàn trang nằm TRONG nhóm / cột / bìa: chỉ rộng bằng khung chứa nó (như WP) — không thể rộng bằng màn hình mà không tràn ngang hoặc lệch trái. Nhóm khung đọc (.ecx-is-reading, cột chữ của bài) KHÔNG kẹp: khối Rộng/Toàn trang vẫn tràn ra khỏi cột đọc */
   :where(.ecx-content) :where(.ecx-group:not(.ecx-is-reading), .ecx-columns, .ecx-cover, li) :where(.ecx-align-wide, .ecx-align-full) { --_w: 100%; max-width: none; margin-left: 0 !important; margin-right: 0 !important; }
   /* Khu (kiểu "section") giới hạn bề rộng của từng khối con: khối Rộng nằm giữa khu như các khối khác, không dạt sang trái */
-  :where(.ecx-content) :where(.ecx-is-section) > :where(.ecx-align-wide) { margin-left: auto !important; margin-right: auto !important; }
+  :where(.ecx-content) :where(.ecx-is-section) > :where(.ecx-align-wide, .ecx-gallery) { margin-left: auto !important; margin-right: auto !important; }
   /* 1.27 Lưới có số cột riêng cho tablet / điện thoại */
   :where(.ecx-post-template.is-grid.is-responsive) { --_per: var(--per, 3); display: grid; grid-template-columns: repeat(var(--_per), minmax(0, 1fr)); gap: var(--gap, 1.5rem); }
   @media (max-width: 1024px) { :where(.ecx-post-template.is-grid.is-responsive) { --_per: var(--per-tablet, 3); } }
