@@ -5,7 +5,7 @@
  */
 export type AttrType = "string" | "number" | "integer" | "boolean" | "url" | "json";
 
-/** Vai trò của dữ liệu với AI (plan 64 · 1a; khớp AiRole của SDK C#). text/label: dịch · url: giữ (link nội bộ đổi theo bản dịch) · media: giữ file, dịch alt · code/config: giữ · secret: không bao giờ đưa AI. */
+/** Vai trò của dữ liệu với AI. text/label: dịch · url: giữ (link nội bộ đổi theo bản dịch) · media: giữ file, dịch alt · code/config: giữ · secret: không bao giờ đưa AI. */
 export type AiRole = "text" | "label" | "url" | "media" | "code" | "config" | "secret";
 export const AI_ROLES: readonly AiRole[] = ["text", "label", "url", "media", "code", "config", "secret"];
 

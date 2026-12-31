@@ -80,7 +80,7 @@ using R = Cms.Plugin.Sdk.Ai.AiRole;
 
 namespace Cms.Application.Content;
 
-/// <summary>Vai trò dữ liệu với AI của thuộc tính khối lõi (plan 64 · 1a): text / label = dịch; url / media / code / config = giữ; secret = không đưa AI.</summary>
+/// <summary>Vai trò dữ liệu với AI của thuộc tính khối lõi: text / label = dịch; url / media / code / config = giữ; secret = không đưa AI.</summary>
 internal static class ContentRoles
 {
     internal sealed record Attr(R? Role = null, R? ItemRole = null, Dictionary<string, Attr>? Fields = null);
