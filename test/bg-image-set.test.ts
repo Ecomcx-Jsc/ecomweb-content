@@ -45,3 +45,9 @@ test("imageSet bị bỏ khi không có ảnh nền; url lạ trong danh sách b
   const s = normalizeStyle({ background: { image: { base: "/u/a.jpg" }, imageSet: "javascript:alert(1) 300w, /u/a-768.jpg 768w" } })!;
   assert.equal(s.background?.imageSet, "/u/a-768.jpg 768w");
 });
+
+test("website chạy http (mạng nội bộ, cài thẳng trên máy) vẫn giữ ảnh nền", () => {
+  const image = (base: string) => normalizeStyle({ background: { image: { base } } } as never)?.background?.image;
+  assert.deepEqual(image("http://192.168.1.5/uploads/a.webp"), { base: "http://192.168.1.5/uploads/a.webp" });
+  for (const bad of ["//evil.test/a.png", "javascript:alert(1)", "ftp://a/b.png"]) assert.equal(image(bad), undefined, bad);
+});

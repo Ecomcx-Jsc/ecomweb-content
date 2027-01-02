@@ -1,11 +1,6 @@
 /**
- * CSS riêng của khối (tab Nâng cao): người dùng viết quy tắc với từ khoá `selector` (= chính khối), ví dụ
- *   selector { box-shadow: 0 4px 12px #0002 }   selector:hover { opacity: .8 }   selector img { border-radius: 8px }
- * hoặc chỉ các khai báo trần (`color: red; margin: 0`). Mỗi quy tắc bị buộc nằm trong khối (bộ chọn phải bắt đầu bằng `selector`),
- * chỉ nhận @media và @keyframes (tên gắn theo khối, cùng bộ lọc khai báo); khai báo / giá trị nguy hiểm bị bỏ từng cái một
- * (không bỏ cả đoạn) và được báo lại cho người soạn. Có animation thì tự thêm phần tắt cho người đặt "giảm chuyển động".
- * Mục tiêu bảo mật: tác giả quyền thấp không dùng CSS riêng để: tải tài nguyên ngoài lạ (@import, url() lạ), chạy mã (expression,
- * javascript:, behavior, -moz-binding), thoát khỏi thẻ <style> (`<`), phủ kín trang (position: fixed) hoặc tác động ngoài khối.
+ * CSS riêng của khối, từ khoá `selector` là chính khối. Mỗi quy tắc bị buộc trong khối; khai báo nguy hiểm
+ * (@import, url lạ, position: fixed, mã chạy) bị bỏ từng cái và báo lại.
  */
 export declare const CUSTOM_CSS_MAX = 4000;
 export interface CustomCssResult {

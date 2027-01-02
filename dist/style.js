@@ -224,7 +224,7 @@ const numIn = (min, max) => (v) => {
     const n = typeof v === "number" ? v : typeof v === "string" && /^-?\d{1,4}(\.\d{1,3})?$/.test(v.trim()) ? Number(v) : NaN;
     return Number.isFinite(n) && n >= min && n <= max ? n : undefined;
 };
-const BG_URL = /^(\/(?!\/)|https:\/\/)[^\s"'()\\<>]{1,1000}$/;
+const BG_URL = /^(\/(?!\/)|https?:\/\/)[^\s"'()\\<>]{1,1000}$/;
 const BG_SIZES = ["cover", "contain", "auto"];
 const bgUrl = (v) => (typeof v === "string" && BG_URL.test(v.trim()) ? v.trim() : undefined);
 const bgPosition = (v) => {

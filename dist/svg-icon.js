@@ -1,11 +1,4 @@
-/**
- * Icon SVG riêng (người dùng dán mã hoặc chọn file .svg): lọc theo danh sách cho phép rồi lưu dạng giá trị `svg:<mã đã lọc>` ở thuộc tính icon.
- * Không dùng DOM (chạy ở máy chủ, trình duyệt, kiểm thử). Giá trị lưu LUÔN được lọc lại lúc vẽ (parseSvgIcon) — kẻ sửa nội dung bằng tay
- * cũng không đưa được script / sự kiện / liên kết ngoài vào trang.
- *
- * Cho phép: svg g path circle ellipse rect line polyline polygon; thuộc tính hình học + fill / stroke (màu bất kỳ → currentColor để ăn theo màu chữ,
- * "none" giữ nguyên), transform đơn giản. Cấm: script, style, use, image, foreignObject, mọi on*, href, url(…), id / class.
- */
+/** Icon SVG của người dùng: lọc theo danh sách cho phép, lưu `svg:<mã>`, lọc lại khi vẽ. Không dùng DOM. */
 export const SVG_ICON_PREFIX = "svg:";
 export const SVG_ICON_MAX = 8000;
 const MAX_ELEMENTS = 200;
